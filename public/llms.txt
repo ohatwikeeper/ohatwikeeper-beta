@@ -1,0 +1,34 @@
+# おはツイKeeper
+
+> おはツイKeeper は、X（旧Twitter）に毎朝投稿する「おはようツイート」を記録し、いいね数・表示数の推移、連続投稿日数、アワード（称号）として振り返れるWebサービスです。すべての機能を無料で利用でき、登録件数やグラフの表示件数に上限はありません。
+
+運営は個人で、サイトは日本語が中心です。ログインは X または Discord で行います。
+
+## 主なページ
+
+- [使い方](https://ohatwikeeper.com/howtouse): 登録・ログイン、ポストの登録方法、画面の見方
+- [ランキング](https://ohatwikeeper.com/ranking): 公開ユーザーの順位。今日・日付・範囲・全期間で絞り込み
+- [タイムライン](https://ohatwikeeper.com/timeline): 公開ユーザーのおはツイの追加・削除を新しい順に表示
+- [便利ツール](https://ohatwikeeper.com/tools): おはツイの登録・検索を助ける補助ツール
+- [ブラウザ拡張機能](https://ohatwikeeper.com/extension): X の画面から離れずにおはツイを記録
+- [CLI](https://ohatwikeeper.com/cli): プロフィール・グラフ・草・アワードをターミナルに表示し、登録もできるコマンドラインツール
+- [APIドキュメント](https://ohatwikeeper.com/api-docs): 公式 REST API（ベースURL https://ohatwikeeper.com/api/v2/）
+- [更新情報](https://ohatwikeeper.com/patchnote): パッチノート（更新履歴）
+
+## 機能
+
+- 記録: ポストのURLを貼る、または拡張機能・CLI から登録。いいね・表示・リポスト・返信は自動で更新されます。
+- 分析: 推移グラフ、草カレンダー、曜日別・時間帯別の傾向。
+- アワードとランキング: 投稿数・連続日数・反応数に応じてアワードが付き、公開しているユーザー同士で順位が出ます。
+- 共有: ユーザーごとの公開ページ（ohax.pw/UUID）が作られ、X に貼ると最新の数値入りのカードが表示されます。
+- そのほか: 横断検索、2人のユーザーの比較、フォルダでの整理、月ごとの振り返り、通知、Webhook、APIキー、ウィジェット。
+
+## 料金
+
+無料です。拡張機能・CLI も無料で使えます。
+
+## Optional
+
+- [アワード一覧](https://ohatwikeeper.com/awards): アワードの種類と条件
+- [横断検索](https://ohatwikeeper.com/search): 投稿とユーザーの検索
+- [比較](https://ohatwikeeper.com/diff): 2人のユーザーを並べて比較
