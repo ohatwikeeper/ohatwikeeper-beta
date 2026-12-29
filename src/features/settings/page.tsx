@@ -258,6 +258,7 @@ function AccountTab({
   const profileUrl = CONFIG.PAGES.PROFILE(u.public_uuid)
   const [bm, setBm] = useState(String(u.birth_month ?? ''))
   const [bd, setBd] = useState(String(u.birth_day ?? ''))
+  const [xAsk, setXAsk] = useState(false) // X の解除を確認しているあいだ
 
   return (
     <motion.div
@@ -323,33 +324,41 @@ function AccountTab({
 
         <div className="space-y-1">
           {/* X (Twitter) */}
-          <div className="py-4 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-black border border-d-border flex items-center justify-center font-bold text-lg text-white">
-                <XIcon />
-              </div>
-              <div>
-                <div className="font-semibold text-sm text-d-text">X (Twitter)</div>
-                <div className="text-xs text-d-text3">
-                  {u.x_id ? (
-                    <span className="text-d-text2">@{u.x_username || t('st.linked')}</span>
-                  ) : (
-                    t('st.unlinked')
-                  )}
+          <div className="py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-black border border-d-border flex items-center justify-center font-bold text-lg text-white">
+                  <XIcon />
+                </div>
+                <div>
+                  <div className="font-semibold text-sm text-d-text">X (Twitter)</div>
+                  <div className="text-xs text-d-text3">
+                    {u.x_id ? (
+                      <span className="text-d-text2">@{u.x_username || t('st.linked')}</span>
+                    ) : (
+                      t('st.unlinked')
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {u.x_id ? (
-              <DisconnectButton onConfirm={() => runAction(() => apiCall('/unlink', 'POST', { provider: 'x' }), t('st.unlinkedX'))} />
-            ) : (
-              <a
-                href={CONFIG.EXTERNAL.X_LOGIN('settings')}
-                className="px-3 py-1.5 rounded-lg bg-d-bg border border-d-border text-d-text text-xs font-semibold"
-              >
-                {t('st.link')}
-              </a>
-            )}
+              {u.x_id ? (
+                <DisconnectButton onAskChange={setXAsk} holdMs={8000} onConfirm={() => runAction(() => apiCall('/unlink', 'POST', { provider: 'x' }), t('st.unlinkedX'))} />
+              ) : (
+                <a
+                  href={CONFIG.EXTERNAL.X_LOGIN('settings')}
+                  className="px-3 py-1.5 rounded-lg bg-d-bg border border-d-border text-d-text text-xs font-semibold"
+                >
+                  {t('st.link')}
+                </a>
+              )}
+            </div>
+            {/* 解除を確認しているあいだだけ、解除した後に追加できるツイートを伝える(文字はアイコンの右にそろえる) */}
+            <div role="status">
+              <Reveal show={xAsk}>
+                <p className="pt-2 pl-13 text-xs leading-5 text-d-text2 text-pretty">{t('st.xUnlinkNote')}</p>
+              </Reveal>
+            </div>
           </div>
 
           {/* Lapount */}

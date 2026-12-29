@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 
-/** Disconnect → (アニメーションで)Confirm → 実行。4秒操作がなければ元に戻る */
-export function DisconnectButton({ onConfirm }: { onConfirm: () => void }) {
+/** Disconnect → (アニメーションで)Confirm → 実行。操作がなければ元に戻る(既定は4秒)。
+ *  確認のあいだだけ説明を出す行は、onAskChange で確認中かどうかを受け取り、読めるよう holdMs で時間を延ばす */
+export function DisconnectButton({ onConfirm, onAskChange, holdMs = 4000 }: { onConfirm: () => void; onAskChange?: (ask: boolean) => void; holdMs?: number }) {
   const [ask, setAsk] = useState(false)
   useEffect(() => {
+    onAskChange?.(ask)
     if (!ask) return
-    const id = window.setTimeout(() => setAsk(false), 4000)
+    const id = window.setTimeout(() => setAsk(false), holdMs)
     return () => window.clearTimeout(id)
-  }, [ask])
+  }, [ask, holdMs, onAskChange])
   return (
     <Button
       variant="destructive" size="sm"
