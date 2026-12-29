@@ -256,7 +256,7 @@ export default function DashboardPage() {
       toast.success(i18n.t('dp.bulkDone'), { description: i18n.t('dp.bulkDesc', { s: r.success, d: r.duplicate, i: r.invalid_user, e: r.error }) })
       await refreshAll()
     } catch (e) {
-      toast.error(friendlyError(e))
+      toast.error(e instanceof ApiError && e.code === 'bulk_running' ? i18n.t('dp.bulkBusy') : friendlyError(e))
     } finally {
       clearInterval(poll)
       setProgress(null)
