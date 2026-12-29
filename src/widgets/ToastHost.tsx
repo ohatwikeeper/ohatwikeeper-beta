@@ -19,7 +19,8 @@ export default function ToastHost({ children }: { children: React.ReactNode }) {
       {children}
       <Bridge />
       <UpdateWatcher />
-      <ToastStack position="bottom-left" />
+      {/* スマホ幅ではトーストが下端の全幅に出る。右下の操作ボタンがある画面では、その上へ逃がす(ボタン 24+54px、間隔 14px) */}
+      <ToastStack position="bottom-left" className="max-[30rem]:[body:has(.aw-container)_&]:!bottom-[5.75rem]" />
     </ToastStackProvider>
   )
 }

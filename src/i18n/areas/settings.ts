@@ -164,6 +164,7 @@ export default defineArea({
   'wb.anim': ['アニメーション', 'Animation', '애니메이션', 'Animation', 'Animation', 'Animación', '动画', 'Animação', 'Animazione', 'Анимация'],
   'wb.namePh': ['ウィジェット名 (例: マイブログ用)', 'Widget name (e.g. My blog)', '위젯 이름 (예: 내 블로그용)', 'Widget-Name (z. B. Mein Blog)', 'Nom du widget (ex. Mon blog)', 'Nombre del widget (p. ej. Mi blog)', '小组件名称(例如:我的博客)', 'Nome do widget (ex.: Meu blog)', 'Nome del widget (es. Il mio blog)', 'Название виджета (напр. Мой блог)'],
   'wb.create': ['ウィジェットを作成', 'Create widget', '위젯 만들기', 'Widget erstellen', 'Créer le widget', 'Crear widget', '创建小组件', 'Criar widget', 'Crea widget', 'Создать виджет'],
+  'wb.limit': ['ウィジェットは最大{{n}}個まで作成できます', 'You can create up to {{n}} widgets', '위젯은 최대 {{n}}개까지 만들 수 있습니다', 'Sie können bis zu {{n}} Widgets erstellen', 'Vous pouvez créer jusqu’à {{n}} widgets', 'Puedes crear hasta {{n}} widgets', '最多可创建 {{n}} 个小组件', 'Você pode criar até {{n}} widgets', 'Puoi creare fino a {{n}} widget', 'Можно создать до {{n}} виджетов'],
   'wb.preview': ['プレビュー', 'Preview', '미리보기', 'Vorschau', 'Aperçu', 'Vista previa', '预览', 'Pré-visualização', 'Anteprima', 'Предпросмотр'],
   'wb.type': ['タイプ', 'Type', '유형', 'Typ', 'Type', 'Tipo', '类型', 'Tipo', 'Tipo', 'Тип'],
   'wb.items': ['表示項目', 'Items to show', '표시 항목', 'Angezeigte Elemente', 'Éléments affichés', 'Elementos mostrados', '显示项目', 'Itens exibidos', 'Elementi mostrati', 'Показывать'],

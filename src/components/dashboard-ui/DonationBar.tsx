@@ -20,7 +20,7 @@ export default function DonationBar() {
   }, [hidden])
   if (hidden) return null
   return (
-    <div ref={ref} className="dash-vars relative z-[60] flex border-b border-d-border flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-d-med px-4 py-2 text-center text-xs text-d-text2">
+    <div ref={ref} className="dash-vars relative z-40 flex border-b border-d-border flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-d-med px-4 py-2 text-center text-xs text-d-text2">
       <span>{tr('cn.donate1')}</span>
       <a href="https://discord.ohatwikeeper.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 whitespace-nowrap font-semibold !text-d-accent underline underline-offset-2">
         <i className="bx bxl-discord-alt" />{tr('cn.donate2')}

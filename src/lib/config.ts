@@ -40,7 +40,6 @@ export const CONFIG = {
   // 外部リンク
   EXTERNAL: {
     X_LOGIN: (returnUrl?: string) => `/login${returnUrl ? `?r=${encodeURIComponent(returnUrl)}` : ''}`,
-    LOGOUT: '/logout',
     TIMELINE: 'https://timeline.ohatwikeeper.com/',
     PROFILE_CARD: 'https://profilecard.ohatwikeeper.com/',
     STATUS: 'https://status.ohatwikeeper.com',

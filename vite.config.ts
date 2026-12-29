@@ -4,7 +4,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import path from 'path'
+import { fileURLToPath } from 'node:url'
 
 // ビルドごとに「年月日-公開リポジトリのコミットID先頭16桁」のバージョンを発行し、フッターに表示する(例: 20261005-b9cf23c5160504cc)。
 // コミットID(40桁)は公開リポジトリ(ohatwikeeper/ohatwikeeper)のもの。top/.public-commit があればそれを優先(公開側には無いので自身のHEAD)
@@ -104,12 +104,24 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   build: {
     outDir: 'dist',
     assetsDir: 'top-assets',
     emptyOutDir: true,
+    // 最初に読むコードのうち、ライブラリを別のファイルに分ける。アプリだけを直した更新では、ライブラリ側のファイル名(中身のハッシュ)が変わらず、
+    // 利用者のブラウザは取り直さずに済む。あとから読むページ専用のライブラリ(3D グラフなど)は、これまでどおりそのページのファイルに残す
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/, tags: ['$initial'], priority: 20 },
+            { name: 'vendor', test: /node_modules[\\/]/, tags: ['$initial'], priority: 10 },
+          ],
+        },
+      },
+    },
   },
 })

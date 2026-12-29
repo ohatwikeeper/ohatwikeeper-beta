@@ -6,6 +6,7 @@ import DOMPurify from 'dompurify'
 import { apiGet, friendlyError } from '@/lib/dashboard/api'
 import { copyText, fmt, shortDate } from '@/lib/dashboard/format'
 import { useFlash } from '@/lib/dashboard/hooks'
+import { useSession } from '@/lib/session'
 import type { RecordItem } from '@/lib/dashboard/types'
 import { HoldToDeleteButton } from '@/components/ui/hold-to-delete-button'
 import { dbtn } from '@/components/dashboard-ui/DButton'
@@ -58,9 +59,11 @@ export default function RecordPanel({ record, index, total, onClose, onStep, onD
     return () => window.removeEventListener('keydown', h, true)
   }, [record, onStep])
 
+  // 埋め込みの取得はログイン必須。未ログインには欄ごと出さない
+  const canEmbed = useSession().logged_in
   const url = record?.url
   useEffect(() => {
-    if (!url) return
+    if (!url || !canEmbed) return
     let cancelled = false
     setEmbed({ loading: true })
     if (box.current) box.current.innerHTML = ''
@@ -77,7 +80,7 @@ export default function RecordPanel({ record, index, total, onClose, onStep, onD
       })
       .catch((e: Error) => !cancelled && setEmbed({ loading: false, error: friendlyError(e) }))
     return () => { cancelled = true }
-  }, [url])
+  }, [url, canEmbed])
 
   const shortId = r?.url.match(/(?:twitter\.com|x\.com)\/\w+\/status\/(\d+)/)?.[1]
   const metrics: [string, number][] = r ? [['rc.likes', r.likes], ['rc.reposts', r.reposts], ['rc.replies', r.replies], ['rc.metrImp', r.views]] : []
@@ -133,12 +136,14 @@ export default function RecordPanel({ record, index, total, onClose, onStep, onD
                 {onDelete && <Tip label={t('rc.delete')}><HoldToDeleteButton label={t('rc.delHold')} className={dbtn('danger', 'ml-auto')} onDelete={() => onDelete(r.uniqid)}><i className="bx bx-trash" /></HoldToDeleteButton></Tip>}
               </div>
 
-              <div className="mt-6 border-t border-d-border pt-4">
-                <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-d-text3">Embed</div>
-                {embed.loading && <p className="text-sm text-d-text2">{t('rc.twLoading')}</p>}
-                {embed.error && <p className="text-sm text-d-danger">{t('rc.twFail')}<br /><small>{embed.error}</small></p>}
-                <div ref={box} />
-              </div>
+              {canEmbed && (
+                <div className="mt-6 border-t border-d-border pt-4">
+                  <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-d-text3">Embed</div>
+                  {embed.loading && <p className="text-sm text-d-text2">{t('rc.twLoading')}</p>}
+                  {embed.error && <p className="text-sm text-d-danger">{t('rc.twFail')}<br /><small>{embed.error}</small></p>}
+                  <div ref={box} />
+                </div>
+              )}
             </div>
           )}
         </Dialog.Popup>

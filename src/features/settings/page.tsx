@@ -90,6 +90,7 @@ interface SettingsData {
   }
   webhooks: Webhook[]
   widgets: Widget[]
+  widget_max: number
 }
 
 async function apiCall<T = any>(path: string, method = 'POST', body?: unknown): Promise<T> {
@@ -998,7 +999,7 @@ function WidgetsTab({
         </div>
 
         {/* Create Widget Form */}
-        <WidgetBuilder uuid={data.user.public_uuid} name={name} setName={setName} onCreate={handleCreate} />
+        <WidgetBuilder uuid={data.user.public_uuid} name={name} setName={setName} onCreate={handleCreate} count={data.widgets.length} max={data.widget_max} />
       </div>
     </motion.div>
   )

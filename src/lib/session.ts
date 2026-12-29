@@ -6,7 +6,8 @@ export interface SessionInfo {
   public_uuid: string | null
   x_username: string | null
   csrf_token: string
-  impersonating?: { admin_id: number; name: string } | null
+  /** until: この画面の時計で見た、自動的に終わる時刻(ms)。サーバーが返す残り時間から作る */
+  impersonating?: { admin_id: number; name: string; until: number | null } | null
 }
 
 const EMPTY: SessionInfo = { logged_in: false, public_uuid: null, x_username: null, csrf_token: '' }
@@ -44,6 +45,16 @@ function identifyAnalytics(v: SessionInfo) {
   } catch { /* 計測失敗は無視 */ }
 }
 
+const GUEST_KEY = 'ohax-guest'
+function rememberGuest(guest: boolean) {
+  try {
+    if (guest) localStorage.setItem(GUEST_KEY, '1')
+    else localStorage.removeItem(GUEST_KEY)
+  } catch { /* 保存できなくても動作は同じ */ }
+}
+/** この端末の前回の判定が未ログインだったか。ログイン必須の取得を、判定を待たずに始めてよいかの目安にする */
+export function wasGuest(): boolean { try { return (resolvedSession ? !resolvedSession.logged_in : localStorage.getItem(GUEST_KEY) === '1') } catch { return false } }
+
 /** /session_api.php を 1 回だけ取得して共有する */
 export function loadSession(force = false): Promise<SessionInfo> {
   if (!cache || force) {
@@ -54,9 +65,9 @@ export function loadSession(force = false): Promise<SessionInfo> {
         public_uuid: d.public_uuid ?? null,
         x_username: d.x_username ?? null,
         csrf_token: d.csrf_token ?? '',
-        impersonating: d.impersonating ?? null,
+        impersonating: d.impersonating ? { admin_id: d.impersonating.admin_id, name: d.impersonating.name, until: typeof d.impersonating.left_ms === 'number' ? Date.now() + d.impersonating.left_ms : null } : null,
       }))
-      .then(v => { setCsrfToken(v.csrf_token); resolvedSession = v; identifyAnalytics(v); return v })
+      .then(v => { setCsrfToken(v.csrf_token); resolvedSession = v; rememberGuest(!v.logged_in); identifyAnalytics(v); return v })
       .catch(() => EMPTY)
   }
   return cache

@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CONFIG } from '@/lib/config'
 import GlimmLink from '@/widgets/GlimmLink'
+import { askLogout } from '@/widgets/LogoutDialog'
 
 interface SessionData {
   logged_in: boolean
@@ -184,7 +185,7 @@ export default function Navbar() {
 
               <div className="divider" />
               {isLoggedIn ? (
-                <a href={CONFIG.EXTERNAL.LOGOUT} className="menu-item small"><i className="bx bx-log-out" />{t('nb.logout')}</a>
+                <button type="button" className="menu-item small w-full cursor-pointer" onClick={() => { setMenuOpen(false); askLogout() }}><i className="bx bx-log-out" />{t('nb.logout')}</button>
               ) : (
                 <a href={CONFIG.EXTERNAL.X_LOGIN()} className="menu-item"><i className="bx bx-log-in-circle" />{t('nb.login')}</a>
               )}

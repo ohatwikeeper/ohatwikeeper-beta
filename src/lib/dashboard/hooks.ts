@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { apiGet, ApiError, setCsrfToken } from '@/lib/dashboard/api'
+import { loadSession, wasGuest } from '@/lib/session'
 import type { DashboardData, RecordItem } from '@/lib/dashboard/types'
 
 // レイアウト間の移動で再マウントされても直前の結果を即座に使い、サイドバーのプロフィールが
@@ -14,6 +15,12 @@ export function useDashboard() {
   const setError = (e: ApiError | null) => { lastError = e; setErrorRaw(e) }
 
   const reload = useCallback(async () => {
+    // 未ログインの訪問者は取得しない(401 になるだけ)。前回が未ログインのときだけ今回の判定を待つので、ログイン中の表示は遅くならない
+    if (wasGuest() && !(await loadSession()).logged_in) {
+      setError(new ApiError('', 401, 'auth_required'))
+      setData(null)
+      return
+    }
     try {
       const d = await apiGet<DashboardData>('dashboard')
       setCsrfToken(d.csrf_token)

@@ -57,7 +57,8 @@ export function diffCfg(c: WidgetCfg): Record<string, string> {
 
 const field = 'bg-d-bg border border-d-border rounded-lg px-2.5 py-1.5 text-xs text-d-text outline-none focus:border-d-text3'
 
-export function WidgetBuilder({ uuid, name, setName, onCreate }: { uuid: string; name: string; setName: (v: string) => void; onCreate: (config: Record<string, string>) => void }) {
+export function WidgetBuilder({ uuid, name, setName, onCreate, count, max }: { uuid: string; name: string; setName: (v: string) => void; onCreate: (config: Record<string, string>) => void; count: number; max: number }) {
+  const full = count >= max
   const { t } = useTranslation()
   const tr = (x: string) => (x.startsWith('wb.') ? t(x) : x)
   const [cfg, setCfg] = useState<WidgetCfg>(DEFAULT_CFG)
@@ -134,9 +135,12 @@ export function WidgetBuilder({ uuid, name, setName, onCreate }: { uuid: string;
           <label className="flex items-center justify-between gap-2 border-b border-d-border px-0.5 py-1.5 text-xs text-d-text">{t('wb.anim')}<Switch checked={cfg.animation} onCheckedChange={(v) => set('animation', v)} /></label>
         </div>
 
-        <div className="flex gap-2">
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('wb.namePh')} className={field + ' flex-1 text-sm'} />
-          <Button variant="default" className="bg-d-text text-d-bg font-bold hover:bg-d-text" onClick={() => onCreate(diffCfg(cfg))} >{t('wb.create')}</Button>
+        <div className="space-y-2">
+          <div className="flex gap-2">
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('wb.namePh')} className={field + ' flex-1 text-sm'} disabled={full} />
+            <Button variant="default" className="bg-d-text text-d-bg font-bold hover:bg-d-text" onClick={() => onCreate(diffCfg(cfg))} disabled={full}>{t('wb.create')}</Button>
+          </div>
+          <p className="text-xs text-d-text3 tabular-nums">{count}/{max}{full ? ` ${t('wb.limit', { n: max })}` : ''}</p>
         </div>
       </div>
 

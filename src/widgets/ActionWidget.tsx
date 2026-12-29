@@ -147,11 +147,13 @@ export default function ActionWidget() {
       <style>{`
         /* ── Speed-dial FAB ── */
         .aw-container {
-          position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 900;
+          /* 閉じている間は、ページのダイアログ(z-index 50)より下に置く。開いている間だけ自分の背景(899)より上へ */
+          position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 45; transition: z-index 0s linear 0.22s;
           display: flex; flex-direction: column; align-items: flex-end; gap: 0.55rem;
           pointer-events: none; /* 隠れているサブボタンの領域が背後のUI(ページ送り等)のクリックを塞がないように */
         }
-        .aw-fab { pointer-events: auto; pointer-events: auto;
+        .aw-container.open { z-index: 900; transition: z-index 0s; }
+        .aw-fab { pointer-events: auto;
           width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
           background: linear-gradient(135deg, #6366f1 0%, #38bdf8 100%);
           color: #fff; display: flex; align-items: center; justify-content: center;
@@ -339,7 +341,7 @@ export default function ActionWidget() {
       `}</style>
 
       {/* Speed-dial FAB */}
-      <div className="aw-container">
+      <div className={`aw-container${anyOpen ? ' open' : ''}`}>
         <button className={`aw-fab${modal === 'fb' ? ' open' : ''}`} onClick={() => (modal === 'fb' ? closeAll() : openModal('fb'))} type="button" aria-label={t('aw.feedback')}>
           <svg className="aw-fab-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
             <line x1="5" y1="12" x2="19" y2="12"/>

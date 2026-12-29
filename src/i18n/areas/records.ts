@@ -54,7 +54,7 @@ export default defineArea({
   'rc.closeDraft': ['閉じる(下書き保持)', 'Close (keep draft)', '닫기(임시 저장 유지)', 'Schließen (Entwurf behalten)', 'Fermer (garder le brouillon)', 'Cerrar (conservar borrador)', '关闭(保留草稿)', 'Fechar (manter rascunho)', 'Chiudi (mantieni bozza)', 'Закрыть (сохранить черновик)'],
   'rc.needUrl': ['URLを入力してください。', 'Please enter a URL.', 'URL을 입력하세요.', 'Bitte URL eingeben.', 'Veuillez saisir une URL.', 'Introduce una URL.', '请输入 URL。', 'Digite uma URL.', 'Inserisci un URL.', 'Введите URL.'],
   'rc.doReg': ['登録実行', 'Register', '등록 실행', 'Registrieren', 'Enregistrer', 'Registrar', '开始登记', 'Registrar', 'Registra', 'Зарегистрировать'],
-  'rc.nItems': ['{{n}} 件', '{{n}}', '{{n}}건', '{{n}}', '{{n}}', '{{n}}', '{{n}} 条', '{{n}}', '{{n}}', '{{n}}'],
+  'rc.nUnread': ['未確認 {{n}} 件', '{{n}} unread', '미확인 {{n}}건', 'Ungelesen: {{n}}', 'Non lues : {{n}}', 'Sin leer: {{n}}', '未读 {{n}} 条', 'Não lidas: {{n}}', 'Non lette: {{n}}', 'Непрочитанных: {{n}}'],
   'rc.pastNotif': ['過去の通知', 'Past notifications', '지난 알림', 'Frühere Benachrichtigungen', 'Anciennes notifications', 'Notificaciones anteriores', '历史通知', 'Notificações anteriores', 'Notifiche passate', 'Прошлые уведомления'],
   'rc.ackAll': ['すべて確認済みにして閉じる', 'Mark all as read and close', '모두 확인 처리하고 닫기', 'Alle als gelesen markieren und schließen', 'Tout marquer comme lu et fermer', 'Marcar todo como leído y cerrar', '全部标为已读并关闭', 'Marcar tudo como lido e fechar', 'Segna tutto come letto e chiudi', 'Отметить все прочитанными и закрыть'],
   'rc.svTitle': ['アンケートのお願い', 'Survey request', '설문 요청', 'Umfrage', 'Demande de sondage', 'Solicitud de encuesta', '问卷调查请求', 'Pedido de pesquisa', 'Richiesta di sondaggio', 'Просьба пройти опрос'],

@@ -8,6 +8,8 @@ interface Props {
   onClose: () => void
   /** 見出し(アイコンclass + 文言) */
   title?: { icon: string; text: string }
+  /** 見出しの下に出す補足(標準モーダルのみ) */
+  description?: string
   /** 見出しの右にボタンを置かず、枠なしで中身だけ出す(画像拡大用) */
   bare?: boolean
   /** 画面右からスライドインするサイドパネルとして表示 */
@@ -19,13 +21,14 @@ interface Props {
 
 /** 旧 dashboard.php の .modal-overlay / .modal-content の見た目 */
 export default function DModal(props: Props) {
-  const { open, onClose, title, side, bare, closeOnBackdrop = true, className, children } = props
+  const { open, onClose, title, description, side, bare, closeOnBackdrop = true, className, children } = props
   // 標準モーダルは Arc Dialog。サイドパネルと画像拡大(bare)は専用レイアウトのため従来実装。
   if (side || bare) return <PlainModal {...props} />
   return (
     <ArcDialog open={open} onOpenChange={(o) => { if (!o) onClose() }}>
       <DialogContent
         title={title?.text ?? ''}
+        description={description}
         onPointerDownOutside={(e) => { if (!closeOnBackdrop || (e.target as Element)?.closest?.('[data-keep-dialog]')) e.preventDefault() }}
         onInteractOutside={(e) => { if ((e.target as Element)?.closest?.('[data-keep-dialog]')) e.preventDefault() }}
         className={cn('dash-vars !w-[min(calc(100vw-2rem),550px)]', className)}

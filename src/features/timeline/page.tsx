@@ -6,7 +6,7 @@ import { Pagination } from '@/components/arc/pagination/pagination'
 import { TimelinePanel } from './TimelinePanel'
 import PageHeader from '@/components/dashboard-ui/PageHeader'
 
-type Item = { id: number; action: 'add' | 'delete'; at: string; public_uuid: string; name: string; screen_name: string; avatar_url: string; url?: string; text?: string; count?: number; record?: Rec | null }
+type Item = { id: number; action: 'add' | 'delete'; at: string; public_uuid: string; name: string; screen_name: string; avatar_url: string; url?: string; text?: string; count?: number; gone?: boolean; record?: Rec | null }
 type Rec = { detail_id: string; date: string; likes: number; reposts: number; replies: number; views: number; image_url?: string | null; video_url?: string | null }
 
 const dt = (s: string) => new Date(s.replace(' ', 'T') + (s.includes('Z') || s.includes('+') ? '' : '+09:00'))
@@ -72,6 +72,7 @@ export default function TimelinePage() {
                 {add && it.text && (
                   <button type="button" onClick={() => setSel(it)} className="mt-2 block w-full cursor-pointer text-left line-clamp-3 break-words text-sm text-d-text2 hover:text-d-text">{it.text}</button>
                 )}
+                {add && it.gone && <p className="mt-2 text-sm text-d-text3">{t('tml.gone')}</p>}
               </div>
             </li>
           )

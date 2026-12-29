@@ -27,6 +27,7 @@ export function TourHost() {
     setSteps([])
     document.getElementById('tour-center')?.remove()
     if (done) completeTour()
+    window.dispatchEvent(new Event('ohatwi:tour-end'))
   }, [])
 
   useEffect(() => {

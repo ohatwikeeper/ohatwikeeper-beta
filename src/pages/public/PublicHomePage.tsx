@@ -29,6 +29,15 @@ export default function PublicHomePage() {
       .catch(() => setRecords([]))
   }, [publicUuid])
 
+  // 閲覧数: このページを開いたことを1回だけ知らせる。数えるかどうか(本人、ボット、同じ人の再訪)はサーバーが決める
+  useEffect(() => {
+    fetch('/app-api/view/page-view', {
+      method: 'POST', credentials: 'include', keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uuid: publicUuid, ref: document.referrer }),
+    }).catch(() => { /* 数えられなくても、表示には影響しない */ })
+  }, [publicUuid])
+
   if (!records) return <PageLoader />
 
   const selIndex = selected ? records.findIndex((x) => x.uniqid === selected) : -1

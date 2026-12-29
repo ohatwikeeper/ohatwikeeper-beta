@@ -153,14 +153,14 @@ export function NotificationsModal({ items, onClose }: { items: NotificationItem
     onClose()
   }
   return (
-    <DModal open={items.length > 0} onClose={onClose} className="flex max-h-[80vh] w-[520px] flex-col !p-0">
-      <div className="flex shrink-0 items-center justify-between border-b border-d-border px-6 pb-4 pt-5">
-        <h2 className="flex items-center gap-[0.6rem] text-base font-bold">
-          <i className="bx bx-bell text-d-text" />
-          <span className="rounded-full bg-d-text px-2 py-[0.15rem] text-[0.68rem] font-bold text-d-bg">{t('rc.nItems', { n: items.length })}</span>
-        </h2>
-      </div>
-      <div className="flex-1 overflow-y-auto overscroll-contain px-6">
+    <DModal
+      open={items.length > 0}
+      onClose={onClose}
+      title={{ icon: 'bx-bell', text: t('nt.title') }}
+      description={t('rc.nUnread', { n: items.length })}
+      className="!flex flex-col !overflow-hidden [&>div:last-child]:!flex [&>div:last-child]:min-h-0 [&>div:last-child]:flex-col [&>div:last-child]:!p-0"
+    >
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
         {items.map((n, i) => (
           <div key={n.id} className={`py-4 ${i > 0 ? 'border-t border-d-border' : ''}`}>
             <p className="mb-[0.4rem] text-[0.9rem] font-bold">{n.title}</p>

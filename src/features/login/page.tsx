@@ -45,7 +45,8 @@ export default function LoginPage() {
     fetch('/app-api/auth/state', { credentials: 'include' }).then((x) => x.json()).then((a: AuthState) => {
       // ログイン済みなら移動先(同一サイトのパスのみ)かダッシュボードへ
       if (a.logged_in && !new URLSearchParams(window.location.search).has('action')) { window.location.replace(safeInternalPath(r)); return }
-      setSt(a)
+      // 古い画面から送ってやり直しになったとき(サーバーが ?expired=1 を付けて戻す)は、その理由を出す
+      setSt(!a.error && new URLSearchParams(window.location.search).has('expired') ? { ...a, error: t('lg.expired') } : a)
     }).catch(() => setSt({ csrf: '', logged_in: false, error: t('lg.loadFail') }))
   }, [])
 

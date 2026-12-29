@@ -86,7 +86,18 @@ export default function DashboardPage() {
   // セットアップ(必須設定・初回オンボード)が終わるまで自動ツアーは出さない
   const ob = useOnboard(false)
   const obDone = ob.ready && !requiredStep(ob) && !ob.active
+  // 使い方ツアーの間は、お知らせとアンケートを重ねない。自動で始まる分は、始まる前から待つ
+  const [tourOn, setTourOn] = useState(false)
+  const [tourEnded, setTourEnded] = useState(false)
+  useEffect(() => {
+    const on = () => setTourOn(true)
+    const off = () => { setTourOn(false); setTourEnded(true) }
+    window.addEventListener('ohatwi:tour', on)
+    window.addEventListener('ohatwi:tour-end', off)
+    return () => { window.removeEventListener('ohatwi:tour', on); window.removeEventListener('ohatwi:tour-end', off) }
+  }, [])
   useEffect(() => { if (data?.show_tour_auto && obDone) startTour() }, [data?.show_tour_auto, obDone])
+  const tourHold = tourOn || (!!data?.show_tour_auto && !tourEnded)
 
   const refreshAll = useCallback(async () => { await Promise.all([reload(), reloadRecords()]) }, [reload, reloadRecords])
 
@@ -321,8 +332,8 @@ export default function DashboardPage() {
       />
       <BulkAddModal open={bulkOpen} onClose={() => setBulkOpen(false)} onSubmit={runBulk} />
       <ZipModal open={zipOpen} onClose={() => setZipOpen(false)} csrf={data.csrf_token} />
-      <NotificationsModal items={notifOpen && obDone ? notifications : []} onClose={() => setNotifOpen(false)} />
-      <SurveyModal open={obDone && data.show_survey_popup && surveyOpen && !(notifOpen && notifications.length > 0)} onClose={closeSurvey} />
+      <NotificationsModal items={notifOpen && obDone && !tourHold ? notifications : []} onClose={() => setNotifOpen(false)} />
+      <SurveyModal open={obDone && !tourHold && data.show_survey_popup && surveyOpen && !(notifOpen && notifications.length > 0)} onClose={closeSurvey} />
       <ProgressOverlay state={progress} />
       <div className="pb-8 lg:hidden"><SiteFooter /></div>
     </>

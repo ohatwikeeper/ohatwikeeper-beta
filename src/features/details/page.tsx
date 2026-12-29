@@ -5,6 +5,7 @@ import { friendlyError } from '@/lib/dashboard/api'
 import { useParams, Link } from 'react-router-dom'
 import { CONFIG } from '@/lib/config'
 import TweetEmbed from '@/features/records/TweetEmbed'
+import { useSession } from '@/lib/session'
 import { PageLoader } from '@/components/ui/page-loader'
 
 interface RecordDetailsData {
@@ -42,6 +43,8 @@ export default function DetailsPage() {
   const [data, setData] = useState<RecordDetailsData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  // 埋め込みの取得はログイン必須。未ログインには欄ごと出さず、本文を1段で見せる
+  const canEmbed = useSession().logged_in
 
   useEffect(() => {
     document.title = tr('dt.doc')
@@ -96,7 +99,7 @@ export default function DetailsPage() {
               </Link>
             </div>
 
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+            <div className={`grid gap-5 ${canEmbed ? 'lg:grid-cols-[minmax(0,1fr)_380px]' : ''}`}>
               <section className="min-w-0 space-y-5">
                 <div className="rounded-2xl border border-d-border bg-d-med p-6">
                   <div className="mb-5 flex items-center gap-4 border-b border-d-border/60 pb-5">
@@ -140,7 +143,7 @@ export default function DetailsPage() {
                 </div>
               </section>
 
-              {r.url && (
+              {r.url && canEmbed && (
                 <aside className="min-w-0">
                   <div className="rounded-2xl border border-d-border bg-d-med p-5 lg:sticky lg:top-6">
                     <div className="mb-3 font-mono text-[11px] uppercase tracking-wider text-d-text3">Embed</div>
