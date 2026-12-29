@@ -17,9 +17,11 @@ export default function RLinkDetailPage({ slug: slugProp }: { slug?: string } = 
   const [error, setError] = useState('')
   useEffect(() => { if (!embedded) document.title = t('rl.docDetail') }, [embedded])
   useEffect(() => {
-    fetch(`/app-api/r-links/${slug}/stats`, { credentials: 'include' })
+    let alive = true
+    fetch(`/app-api/r-links/${encodeURIComponent(slug)}/stats`, { credentials: 'include' })
       .then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(r.status === 401 ? t('rl.needLogin') : j.message || j.error || t('rl.getFail')); return j })
-      .then(setD).catch((e) => setError(friendlyError(e)))
+      .then((j) => { if (alive) setD(j) }).catch((e) => { if (alive) setError(friendlyError(e)) })
+    return () => { alive = false }
   }, [slug])
 
   return (

@@ -40,7 +40,7 @@ export function useRecords() {
   const [records, setRecords] = useState<RecordItem[] | null>(null)
   const reload = useCallback(async () => {
     const d = await apiGet<{ records: RecordItem[] }>('records?all=1&sort=date&order=desc')
-    setRecords(d.records)
+    setRecords(Array.isArray(d?.records) ? d.records : [])
   }, [])
   useEffect(() => { reload().catch(() => setRecords([])) }, [reload])
   return { records, reload }

@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { OtpCountdown } from '@/components/ui/otp-countdown'
 import { OtpField } from '@/components/ui/otp-field'
+import { safeInternalPath } from '@/lib/safe-redirect'
 
 interface Reg { provider: string; username: string; email: string | null; csrf: string; invitation_required: boolean; error: string | null; resend_after?: number; expires_in?: number }
 
@@ -66,7 +67,7 @@ export default function ConfirmLoginPage() {
             <Button type="submit" disabled={busy}>{t('lg.sendCode')}</Button>
           </form>
         ) : (
-          <form ref={otpForm} className="mt-8 flex w-full flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (busy || otp.length < 8) return; void run(async () => { const d = await post('verify', { csrf: reg.csrf, otp, r }); window.location.href = /^\/(?![\/\\])/.test(String(d.redirect)) ? d.redirect : '/dashboard' }, true) }}>
+          <form ref={otpForm} className="mt-8 flex w-full flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (busy || otp.length < 8) return; void run(async () => { const d = await post('verify', { csrf: reg.csrf, otp, r }); window.location.href = safeInternalPath(d.redirect) }, true) }}>
             <p className="text-sm text-d-text2">{t('lg.otpHint', { e: email })}</p>
             {exp > Date.now() && <OtpCountdown expiresAt={exp} />}
             <OtpField value={otp} onChange={setOtp} disabled={busy} error={otpErr} onComplete={() => otpForm.current?.requestSubmit()} />

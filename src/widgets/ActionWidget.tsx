@@ -352,7 +352,7 @@ export default function ActionWidget() {
       <div className={`aw-backdrop${anyOpen ? ' open' : ''}`} onClick={closeAll} />
 
       {/* ── Feedback modal ── */}
-      <div className={`aw-modal${modal === 'fb' ? ' open' : ''}`} role="dialog" aria-modal="true">
+      <div className={`aw-modal${modal === 'fb' ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={t('aw.fbTitle')}>
         <div className="aw-mhd">
           <h3>{t('aw.fbTitle')}</h3>
           <button className="aw-mclose" onClick={closeAll} aria-label={t('aw.close')}>
@@ -410,7 +410,7 @@ export default function ActionWidget() {
       </div>
 
       {/* ── ShortURL modal ── */}
-      <div className={`aw-modal${modal === 'su' ? ' open' : ''}`} role="dialog" aria-modal="true">
+      <div className={`aw-modal${modal === 'su' ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={t('aw.suTitle')}>
         <div className="aw-mhd">
           <h3>{t('aw.suTitle')}</h3>
           <button className="aw-mclose" onClick={closeAll} aria-label={t('aw.close')}>

@@ -65,7 +65,7 @@ function AwardCard({ def, record, delay }: { def: (typeof BEST_DEFS)[number]; re
             <span>{dateLabel(record.date)}</span>
             <div className="flex items-center gap-1">
               <Tip label={t('awd.openX')}>
-                <a href={record.url} target="_blank" rel="noopener" className="grid size-8 place-items-center rounded-full !text-d-text2 hover:!text-d-text"><i className="bx bx-link-external" /></a>
+                <a href={record.url} target="_blank" rel="noopener" aria-label={t('awd.openX')} className="grid size-8 place-items-center rounded-full !text-d-text2 hover:!text-d-text"><i className="bx bx-link-external" /></a>
               </Tip>
               <CopyButton content={shortX(record.url)} variant="ghost" className="size-8 rounded-full" />
             </div>

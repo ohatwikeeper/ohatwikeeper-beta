@@ -27,7 +27,7 @@ export default function ApiScopesDialog({ open, onClose }: { open: boolean; onCl
   }, [open])
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose() }}>
-      <DialogContent className="dash-vars max-h-[90dvh] overflow-y-auto bg-d-bg text-d-text ring-d-border sm:max-w-xl">
+      <DialogContent className="dash-vars max-h-[90dvh] overflow-y-auto overscroll-contain bg-d-bg text-d-text ring-d-border sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{t('rs.apiTitle')}</DialogTitle>
           <DialogDescription className="text-pretty text-d-text3">{t('rs.apiDesc')}</DialogDescription>

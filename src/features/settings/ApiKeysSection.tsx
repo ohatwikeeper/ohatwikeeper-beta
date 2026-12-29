@@ -87,7 +87,7 @@ function KeyRow({ k, reload }: { k: ApiKey; reload: () => Promise<void> }) {
             onClick={async () => { if (await confirmDialog(t('st.regenQ'))) run(() => call(`/api_keys/${k.id}/regenerate`, 'POST'), t('st.regenDone')) }}>
             <RefreshCw className="size-4" />{t('st.regen')}
           </Button>
-          <Button variant="destructive" size="sm" className="size-10 border-red-500/30 p-0 active:scale-[0.96]"
+          <Button variant="destructive" size="sm" className="size-10 border-red-500/30 p-0 active:scale-[0.96]" title={t('st.delKey')} aria-label={t('st.delKey')}
             onClick={async () => { if (await confirmDialog(t('st.delKeyQ'))) run(() => call(`/api_keys/${k.id}`, 'DELETE'), t('st.delKeyDone')) }}>
             <Trash2 className="size-4" />
           </Button>

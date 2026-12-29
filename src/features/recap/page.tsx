@@ -63,7 +63,7 @@ export default function RecapPage() {
   // 旧形式 ?user=&year=&month= を /:uuid/recap/:year/:month へ正規化
   useEffect(() => {
     const u = searchParams.get('user') || searchParams.get('uuid')
-    if (u && !yearPath) navigate(`/${u}/recap/${yearParam}/${monthParam}`, { replace: true })
+    if (u && /^[A-Za-z0-9]+$/.test(u) && !yearPath) navigate(`/${u}/recap/${encodeURIComponent(yearParam)}/${encodeURIComponent(monthParam)}`, { replace: true })
   }, [])
 
   const [data, setData] = useState<RecapData | null>(null)
@@ -93,19 +93,23 @@ export default function RecapPage() {
 
     setLoading(true)
     setError('')
-    fetch(`${CONFIG.API_BASE}/app-api/view/recap-data?uuid=${userUuid}&year=${yearParam}&month=${monthParam}`)
+    let alive = true
+    fetch(`${CONFIG.API_BASE}/app-api/view/recap-data?uuid=${encodeURIComponent(userUuid)}&year=${encodeURIComponent(yearParam)}&month=${encodeURIComponent(monthParam)}`)
       .then(r => {
         if (!r.ok) throw new Error(tr('rcp.fail'))
         return r.json()
       })
       .then(d => {
+        if (!alive) return
         setData(d)
         setLoading(false)
       })
       .catch(err => {
+        if (!alive) return
         setError(friendlyError(err))
         setLoading(false)
       })
+    return () => { alive = false }
   }, [sessionDone, userUuid, yearParam, monthParam])
 
   const selIndex = selected && data ? data.records.findIndex((x) => x.uniqid === selected) : -1

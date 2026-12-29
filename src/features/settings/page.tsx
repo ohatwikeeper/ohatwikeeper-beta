@@ -15,7 +15,7 @@ import { PageLoader } from '@/components/ui/page-loader'
 import PageHeader from '@/components/dashboard-ui/PageHeader'
 import { XIcon, DiscordIcon } from '@/features/login/page'
 import { useCallback, useEffect, useState } from 'react'
-import { friendlyError, csrfHeaders } from '@/lib/dashboard/api'
+import { friendlyError, csrfHeaders, getCsrfToken } from '@/lib/dashboard/api'
 import { motion, AnimatePresence } from 'motion/react'
 import { toast } from '@/lib/toast'
 import {
@@ -120,7 +120,9 @@ export default function SettingsPage() {
   // タブごとにURLを持つ(/settings/apikey など)。旧 /settings_api・#api 形式も受け付ける
   const seg = pathname.replace(/^\/settings_?/, '').replace(/^\//, '').split('/')[0]
   const activeTab: TabType = TAB_BY_SEG[seg || hash.slice(1)] ?? 'account'
-  const setActiveTab = (t: TabType) => nav(TAB_PATH[t])
+  // タブ部品は1回のクリックで変更を2回通知することがある。同じ行き先を二重に積むと「戻る」が1回効かなくなる。
+  // 旧形式の /settings#api から /settings へも移れるよう、# 以降も含めて比べる
+  const setActiveTab = (t: TabType) => { if (window.location.pathname + window.location.hash !== TAB_PATH[t]) nav(TAB_PATH[t]) }
 
   const loadData = useCallback(async () => {
     try {
@@ -129,8 +131,11 @@ export default function SettingsPage() {
         window.location.href = `/login?r=settings`
         return
       }
+      if (!res.ok) throw new Error(String(res.status))
       const json = await res.json()
+      if (!json?.user || !Array.isArray(json.webhooks) || !Array.isArray(json.widgets)) throw new Error('unexpected response')
       setData(json)
+      setError(false)
     } catch {
       setError(true)
     } finally {
@@ -356,9 +361,12 @@ function AccountTab({
               </div>
             </div>
             {u.lapount_linked ? (
-              <DisconnectButton onConfirm={() => runAction(() => apiCall('/unlink', 'POST', { provider: 'lapount' }), 'Lapountの連携を解除しました')} />
+              <DisconnectButton onConfirm={() => runAction(() => apiCall('/unlink', 'POST', { provider: 'lapount' }), t('st.unlinkedL'))} />
             ) : (
-              <a href="/auth/lapount/start?r=/settings" className="px-3 py-1.5 rounded-lg bg-d-bg border border-d-border text-d-text text-xs font-semibold">{t('st.link')}</a>
+              <form method="POST" action="/auth/lapount/start?r=/settings" className="contents" onSubmit={(e) => { (e.currentTarget.elements.namedItem('csrf_token') as HTMLInputElement).value = getCsrfToken() }}>
+                <input type="hidden" name="csrf_token" />
+                <button type="submit" className="px-3 py-1.5 rounded-lg bg-d-bg border border-d-border text-d-text text-xs font-semibold cursor-pointer">{t('st.link')}</button>
+              </form>
             )}
           </div>
 
@@ -518,7 +526,7 @@ function NotifyTab({
                 {t('st.remindDesc')}
               </p>
             </div>
-            <Switch checked={notify.reminder_enabled} onCheckedChange={(v) => setNotify((p) => ({ ...p, reminder_enabled: v }))} />
+            <Switch aria-label={t('st.remind')} checked={notify.reminder_enabled} onCheckedChange={(v) => setNotify((p) => ({ ...p, reminder_enabled: v }))} />
           </div>
 
           {/* Reminder Times */}
@@ -556,7 +564,7 @@ function NotifyTab({
                 {t('st.awardND')}
               </p>
             </div>
-            <Switch checked={notify.award_email_enabled} onCheckedChange={(v) => setNotify((p) => ({ ...p, award_email_enabled: v }))} />
+            <Switch aria-label={t('st.awardN')} checked={notify.award_email_enabled} onCheckedChange={(v) => setNotify((p) => ({ ...p, award_email_enabled: v }))} />
           </div>
 
           {/* Weekly Summary */}
@@ -567,7 +575,7 @@ function NotifyTab({
                 {t('st.weeklyD')}
               </p>
             </div>
-            <Switch checked={notify.weekly_summary_enabled} onCheckedChange={(v) => setNotify((p) => ({ ...p, weekly_summary_enabled: v }))} />
+            <Switch aria-label={t('st.weekly')} checked={notify.weekly_summary_enabled} onCheckedChange={(v) => setNotify((p) => ({ ...p, weekly_summary_enabled: v }))} />
           </div>
 
           {/* Monthly Summary */}
@@ -578,7 +586,7 @@ function NotifyTab({
                 {t('st.monthlyD')}
               </p>
             </div>
-            <Switch checked={notify.monthly_summary_enabled} onCheckedChange={(v) => setNotify((p) => ({ ...p, monthly_summary_enabled: v }))} />
+            <Switch aria-label={t('st.monthly')} checked={notify.monthly_summary_enabled} onCheckedChange={(v) => setNotify((p) => ({ ...p, monthly_summary_enabled: v }))} />
           </div>
         </div>
 
@@ -726,7 +734,7 @@ function WebhooksTab({
               />
             </div>
 
-            <div className="flex items-center gap-4 text-xs text-d-text">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-d-text">
               <span className="font-semibold text-d-text3">{t('st.whTrig')}</span>
               <label className="flex items-center gap-1.5 cursor-pointer">
                 <Checkbox checked={form.events.includes('record_added')} onCheckedChange={() => toggleEvent('record_added')} />
@@ -805,7 +813,7 @@ function WebhookItem({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Button variant="outline" size="sm"
             onClick={handleTest}
             disabled={testing}

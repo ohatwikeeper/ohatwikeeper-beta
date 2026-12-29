@@ -38,7 +38,7 @@ export function EmailChange({ onDone }: { onDone?: () => void }) {
   const closeForm = () => { setAdding(false); setError(''); window.setTimeout(() => { setPending(null); setOtp(''); setEmail(''); setDone(false) }, 400) }
   const [wait, setWait] = useState(0)
   const [exp, setExp] = useState(0)
-  const expire = () => { closeForm(); toast.error('入力時間(10分)が過ぎました。もう一度やり直してください。') }
+  const expire = () => { closeForm(); toast.error(t('em.expired')) }
   useEffect(() => {
     if (!pending || !exp) return
     const id = setTimeout(expire, Math.max(0, exp - Date.now()))

@@ -25,9 +25,11 @@ export default function HandleSearchPage() {
   useEffect(() => {
     document.title = tr('hd.doc', { h: handle })
     setUsers(null); setError('')
-    apiGet<{ users: HUser[] }>(`/app-api/view/handle-search?handle=${encodeURIComponent(handle)}`)
-      .then((d) => setUsers(d.users))
-      .catch((e) => setError(friendlyError(e, tr('hd.fail'))))
+    let alive = true
+    apiGet<{ users: HUser[] }>(`view/handle-search?handle=${encodeURIComponent(handle)}`)
+      .then((d) => { if (alive) setUsers(Array.isArray(d?.users) ? d.users : []) })
+      .catch((e) => { if (alive) setError(friendlyError(e, tr('hd.fail'))) })
+    return () => { alive = false }
   }, [handle])
 
   return (

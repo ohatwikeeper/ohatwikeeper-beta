@@ -39,7 +39,7 @@ function SelectContent({ className, children, alignItemWithTrigger = false, ...p
           )}
           {...props}
         >
-          <SelectPrimitive.List className="max-h-[min(15rem,var(--available-height))] overflow-y-auto">{children}</SelectPrimitive.List>
+          <SelectPrimitive.List className="max-h-[min(15rem,var(--available-height))] overflow-y-auto overscroll-contain">{children}</SelectPrimitive.List>
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>

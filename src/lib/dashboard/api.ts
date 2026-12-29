@@ -28,6 +28,8 @@ export function friendlyError(e: unknown, fallback = i18n.t('ae.fallback')): str
 
 let csrfToken = ''
 export const setCsrfToken = (t: string) => { csrfToken = t }
+/** フォームで送る画面遷移(POST)用。送信の直前に読む */
+export const getCsrfToken = () => csrfToken
 export const csrfHeaders = (): Record<string, string> => ({ 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken })
 
 async function parse(res: Response) {

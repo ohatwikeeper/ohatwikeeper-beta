@@ -9,11 +9,16 @@ const TOP: Record<string, string> = {
   dashboard: 'nav.dashboard', folder: 'nav.folder', notification: 'nav.notification', 'r-links': 'nav.rlinks', settings: 'nav.settings', security: 'sec.tab',
   settings_api: 'bc.settingsApi', recap: 'nav.dashboard', tools: 'nav.tools', search: 'nav.search', dev: 'nav.dev',
   terminal: 'nav.terminal', howtouse: 'nav.howtouse', patchnote: 'nav.patchnote', terms: 'nav.terms', policy: 'nav.policy',
-  ranking: 'nav.ranking', cli: 'nav.cli', diff: 'nav.diff', survey: 'nav.survey', extensions: 'nav.extension', details: 'bc.details', u: 'bc.user',
+  ranking: 'nav.ranking', cli: 'nav.cli', diff: 'nav.diff', survey: 'nav.survey', extensions: 'nav.extension', extension: 'nav.extension', details: 'bc.details', u: 'bc.user',
+  beta: 'nav.beta', timeline: 'nav.timeline', 'api-docs': 'nav.apidocs',
 }
 const SUB: Record<string, string> = {
   get_tweeturl: 'bc.tweeturl', search_ohatwi: 'bc.searchOhatwi', 'api-docs': 'bc.apiDocs', today: 'bc.today', webhook: 'Webhook', log: 'bc.log',
   result: 'bc.result', awards: 'bc.awards', graph: 'bc.graph', gallery: 'bc.gallery', recap: 'bc.recap', folders: 'bc.folder', folder: 'bc.folder', grass: 'bc.graph',
+}
+// /settings 直下のタブ(ほかのページの同名スラッグに当たらないよう、設定の下だけで使う)
+const SETTINGS_SUB: Record<string, string> = {
+  account: 'st.tabAccount', notify: 'st.tabNotify', apikey: 'st.tabApi', api: 'st.tabApi', webhooks: 'Webhook', widgets: 'st.wgHead', theme: 'tab.theme', security: 'sec.tab', sessions: 'sec.tab', email: 'bc.settingsEmail',
 }
 // 実在しない中間パスは、リンク先をここへ寄せる
 const LINK_TO: Record<string, string> = { '/tools/get_tweeturl/search': '/tools/get_tweeturl', '/settings/webhook': '/settings' }
@@ -21,13 +26,17 @@ const LINK_TO: Record<string, string> = { '/tools/get_tweeturl/search': '/tools/
 /** 現在のパスをパンくずで表示する(全ページ共通) */
 export default function Breadcrumbs() {
   const { pathname } = useLocation()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  // 対応表の値が翻訳キーなら訳し、固定ラベル(Webhook など)はそのまま出す
+  const tr = (k: string) => (i18n.exists(k) ? t(k) : k)
   const segs = pathname.replace(/\.php$/, '').split('/').filter(Boolean).map(decodeURIComponent)
   const label = (seg: string, i: number) => {
     if (names[seg]) return names[seg]
-    if (i === 0) { const k = TOP[seg]; return k ? (/^(nav|bc)\./.test(k) ? t(k) : k) : seg }
+    if (i === 0) { const k = TOP[seg]; return k ? tr(k) : seg }
     if (segs[0] === 'tools' && seg === 'search') return t('bc.filter')
-    return SUB[seg] ? (SUB[seg].startsWith('bc.') ? t(SUB[seg]) : SUB[seg]) : seg
+    if (segs[0] === 'settings' && i === 1 && SETTINGS_SUB[seg]) return tr(SETTINGS_SUB[seg])
+    if (segs[0] === 'settings' && segs[1] === 'apikey' && seg === 'usage') return t('au.docTitle')
+    return SUB[seg] ? tr(SUB[seg]) : seg
   }
   const over = useCrumbs()
   const names = useCrumbLabels()

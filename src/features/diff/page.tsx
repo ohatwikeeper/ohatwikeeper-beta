@@ -60,13 +60,14 @@ function UserPickerInput({
       setResults([])
       return
     }
+    let alive = true
     const timer = setTimeout(() => {
       fetch(`${CONFIG.API_BASE}/app-api/view/users/search?q=${encodeURIComponent(q)}`)
         .then(r => r.json())
-        .then(d => setResults(d.users || []))
+        .then(d => { if (alive) setResults(Array.isArray(d?.users) ? d.users : []) })
         .catch(() => {})
     }, 200)
-    return () => clearTimeout(timer)
+    return () => { alive = false; clearTimeout(timer) }
   }, [value])
 
   return (
@@ -149,19 +150,23 @@ export default function DiffPage() {
 
     setLoading(true)
     setError('')
-    fetch(`${CONFIG.API_BASE}/app-api/view/diff-data?u1=${targetU1}&u2=${targetU2}`)
+    let alive = true
+    fetch(`${CONFIG.API_BASE}/app-api/view/diff-data?u1=${encodeURIComponent(targetU1)}&u2=${encodeURIComponent(targetU2)}`)
       .then(r => {
         if (!r.ok) throw new Error(t('df.fail'))
         return r.json()
       })
       .then(d => {
+        if (!alive) return
         setData(d)
         setLoading(false)
       })
       .catch(err => {
+        if (!alive) return
         setError(friendlyError(err))
         setLoading(false)
       })
+    return () => { alive = false }
   }, [targetU1, targetU2])
 
   return (

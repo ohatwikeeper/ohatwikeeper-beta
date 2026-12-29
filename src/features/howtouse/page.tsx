@@ -33,10 +33,10 @@ export default function HowToUsePage() {
     ...(page ? [{ label: page.title }] : []),
   ], `${secId}/${sub}`)
   useEffect(() => {
-    document.title = `${title} - ${tr('lp.guide')} - おはツイKeeper`
+    document.title = section ? `${title} - ${tr('lp.guide')} - おはツイKeeper` : `${tr('lp.guide')} - おはツイKeeper`
     document.querySelector('main')?.scrollTo({ top: 0, behavior: 'instant' })
     setTocOpen(false)
-  }, [title, secId, sub, tr])
+  }, [title, section, secId, sub, tr])
 
   const tree = (
     <nav aria-label={tr('lp.guideToc')} className="space-y-5">

@@ -32,9 +32,11 @@ export default function WebhookLogPage() {
   useEffect(() => { document.title = `${t('wl.docTitle')} - おはツイKeeper` }, [])
   useEffect(() => {
     setData(null); setError('')
-    fetch(`/app-api/settings/webhooks/${id}/logs?status=${status}&page=${page}`, { credentials: 'include' })
+    let alive = true
+    fetch(`/app-api/settings/webhooks/${encodeURIComponent(id ?? '')}/logs?status=${encodeURIComponent(status)}&page=${page}`, { credentials: 'include' })
       .then(async (r) => { const d = await r.json(); if (!r.ok) throw new Error(r.status === 401 ? t('wl.needLogin') : d.error || t('wl.fetchFail')); return d })
-      .then(setData).catch((e) => setError(friendlyError(e)))
+      .then((d) => { if (alive) setData(d) }).catch((e) => { if (alive) setError(friendlyError(e)) })
+    return () => { alive = false }
   }, [id, status, page])
 
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); v ? n.set(k, v) : n.delete(k); if (k !== 'page') n.delete('page'); setSp(n) }
@@ -80,7 +82,7 @@ export default function WebhookLogPage() {
                     <div className="grid gap-3 pb-4 md:grid-cols-2">
                       {[['wl.req', l.payload], ['wl.res', l.response_body]].map(([tl, b]) => (
                         <div key={tl as string}><div className="mb-1 text-[11px] uppercase tracking-wider text-d-text3">{t(tl as string)}</div>
-                          <pre className="max-h-64 overflow-auto rounded-lg border border-d-border bg-d-med p-3 text-xs">{pretty(b as string | null) || t('wl.nothing')}</pre></div>
+                          <pre className="max-h-64 overflow-auto overscroll-contain rounded-lg border border-d-border bg-d-med p-3 text-xs">{pretty(b as string | null) || t('wl.nothing')}</pre></div>
                       ))}
                     </div>
                   </Reveal>

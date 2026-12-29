@@ -160,7 +160,7 @@ export function NotificationsModal({ items, onClose }: { items: NotificationItem
           <span className="rounded-full bg-d-text px-2 py-[0.15rem] text-[0.68rem] font-bold text-d-bg">{t('rc.nItems', { n: items.length })}</span>
         </h2>
       </div>
-      <div className="flex-1 overflow-y-auto px-6">
+      <div className="flex-1 overflow-y-auto overscroll-contain px-6">
         {items.map((n, i) => (
           <div key={n.id} className={`py-4 ${i > 0 ? 'border-t border-d-border' : ''}`}>
             <p className="mb-[0.4rem] text-[0.9rem] font-bold">{n.title}</p>
@@ -196,7 +196,7 @@ export function SurveyModal({ open, onClose }: { open: boolean; onClose: (noShow
         {t('rc.svBody1')}<br />
         {t('rc.svBody2')}
       </Muted>
-      <div className="mt-8 flex justify-center gap-3">
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
         <DButton onClick={() => onClose(true)}><i className="bx bx-x-circle" />{t('rc.noMore')}</DButton>
         <DButton onClick={() => onClose(false)}>{t('rc.later')}</DButton>
         <Link to="/survey/favoriteohatwiworld" className="inline-flex items-center gap-2 rounded-full border border-d-border bg-d-text px-4 py-2.5 text-sm font-semibold !text-d-bg">

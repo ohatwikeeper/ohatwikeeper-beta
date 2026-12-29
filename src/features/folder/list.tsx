@@ -18,10 +18,12 @@ export default function FolderListPage() {
   useEffect(() => { document.title = t('fd.docList') }, [])
   useEffect(() => {
     setFolders(null); setError('')
-    fetch(`${CONFIG.API_BASE}/app-api/view/folders?uuid=${publicUuid}`)
+    let alive = true
+    fetch(`${CONFIG.API_BASE}/app-api/view/folders?uuid=${encodeURIComponent(publicUuid ?? '')}`)
       .then(r => (r.ok ? r.json() : Promise.reject(new Error(t('fd.listFail')))))
-      .then(d => setFolders(d.folders))
-      .catch(e => setError(friendlyError(e)))
+      .then(d => { if (alive) setFolders(Array.isArray(d?.folders) ? d.folders : []) })
+      .catch(e => { if (alive) setError(friendlyError(e)) })
+    return () => { alive = false }
   }, [publicUuid])
 
   if (error) return <p className="py-20 text-center text-d-text3">{error}</p>

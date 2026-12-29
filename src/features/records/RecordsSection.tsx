@@ -202,8 +202,8 @@ export default function RecordsSection(props: Props) {
     const h = (e: Event) => {
       const d = (e as CustomEvent<{ action: string; id: string }>).detail
       if (d.action === 'toggle') toggleSel(d.id)
-      else if (d.action === 'bulk-csv') { navigator.clipboard.writeText(csvOf(picked)); toast.success(`${picked.length}件をCSVでコピーしました`) }
-      else if (d.action === 'bulk-url') { navigator.clipboard.writeText(picked.map((r) => r.url).join('\n')); toast.success(`${picked.length}件のURLをコピーしました`) }
+      else if (d.action === 'bulk-csv') { navigator.clipboard.writeText(csvOf(picked)); toast.success(t('rb.csvCopied', { n: picked.length })) }
+      else if (d.action === 'bulk-url') { navigator.clipboard.writeText(picked.map((r) => r.url).join('\n')); toast.success(t('rb.urlCopied', { n: picked.length })) }
       else if (d.action === 'bulk-delete' && picked.length) setBulkDel(true)
     }
     document.addEventListener('ctx-record', h)
@@ -288,14 +288,14 @@ export default function RecordsSection(props: Props) {
   return (
     <>
       <RecordDeletePanel record={records.find((r) => r.uniqid === delId) ?? null} onCancel={() => setDelId(null)} onConfirm={(id) => { setDelId(null); props.onDelete?.(id) }} />
-      {IS_BETA && <ConfirmDialog open={bulkDel} onOpenChange={setBulkDel} title={`選択した${picked.length}件を削除`} onConfirm={() => { picked.forEach((r) => props.onDelete?.(r.uniqid)); setSel(new Set()) }} />}
+      {IS_BETA && <ConfirmDialog open={bulkDel} onOpenChange={setBulkDel} title={t('rb.delTitle', { n: picked.length })} onConfirm={() => { picked.forEach((r) => props.onDelete?.(r.uniqid)); setSel(new Set()) }} />}
       {IS_BETA && sel.size > 0 && (
         <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full border border-d-border bg-d-bg px-5 py-2 text-sm shadow-lg">
-          <span>{sel.size}件選択</span>
-          <button className="text-d-text2 hover:text-d-text" onClick={() => document.dispatchEvent(new CustomEvent('ctx-record', { detail: { action: 'bulk-csv', id: '' } }))}>CSVコピー</button>
-          <button className="text-d-text2 hover:text-d-text" onClick={() => document.dispatchEvent(new CustomEvent('ctx-record', { detail: { action: 'bulk-url', id: '' } }))}>URLコピー</button>
-          {canDelete && <button className="text-red-500" onClick={() => setBulkDel(true)}>削除</button>}
-          <button className="text-d-text3" onClick={() => setSel(new Set())}>解除</button>
+          <span>{t('rb.selected', { n: sel.size })}</span>
+          <button className="text-d-text2 hover:text-d-text" onClick={() => document.dispatchEvent(new CustomEvent('ctx-record', { detail: { action: 'bulk-csv', id: '' } }))}>{t('rb.csv')}</button>
+          <button className="text-d-text2 hover:text-d-text" onClick={() => document.dispatchEvent(new CustomEvent('ctx-record', { detail: { action: 'bulk-url', id: '' } }))}>{t('rb.url')}</button>
+          {canDelete && <button className="text-red-500" onClick={() => setBulkDel(true)}>{t('rc.delete')}</button>}
+          <button className="text-d-text3" onClick={() => setSel(new Set())}>{t('rb.clear')}</button>
         </div>
       )}
       <AnimatePresence>
@@ -409,7 +409,7 @@ export default function RecordsSection(props: Props) {
                 )}
                 {shown.map((r) => (
                   <TableRow key={r.uniqid} data-ctx-record={r.uniqid} data-ctx-url={r.url} data-ctx-detail={r.detail_id} data-ctx-bulk="" data-ctx-sel={sel.has(r.uniqid) ? sel.size : undefined} className={`cursor-pointer ${sel.has(r.uniqid) ? 'bg-d-light' : ''}`} onClick={() => onTweet(r.uniqid)}>
-                    {IS_BETA && <TableCell className="w-8 px-2" onClick={(e) => e.stopPropagation()}><Checkbox size="sm" checked={sel.has(r.uniqid)} onChange={() => toggleSel(r.uniqid)} aria-label="選択" /></TableCell>}
+                    {IS_BETA && <TableCell className="w-8 px-2" onClick={(e) => e.stopPropagation()}><Checkbox size="sm" checked={sel.has(r.uniqid)} onChange={() => toggleSel(r.uniqid)} aria-label={t('rb.select')} /></TableCell>}
                     <TableCell className="px-2 py-3 "
                       onMouseEnter={IS_BETA && r.image_url ? (e) => { const x = e.clientX, y = e.clientY; clearTimeout(prevTimer.current); prevTimer.current = setTimeout(() => setPrev({ r, x, y }), 300) } : undefined}
                       onMouseLeave={IS_BETA ? () => { clearTimeout(prevTimer.current); setPrev(null) } : undefined}><Thumb r={r} onImage={onImage} size="cell" /></TableCell>

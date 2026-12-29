@@ -50,7 +50,7 @@ export default function NotificationBell() {
         ) : recent.length === 0 ? (
           <div className="px-3 py-6 text-center text-xs text-d-text3">{t('nt.none')}</div>
         ) : (
-          <ul className="max-h-72 divide-y divide-d-border overflow-y-auto">
+          <ul className="max-h-72 divide-y divide-d-border overflow-y-auto overscroll-contain">
             {recent.map((n) => (
               <li key={n.id}>
                <Link to={`/notification/${n.code}`} onClick={() => setOpen(false)} className="block px-3 py-2 !text-inherit no-underline hover:bg-d-light">

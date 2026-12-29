@@ -54,19 +54,23 @@ export default function SurveyPage() {
   useEffect(() => {
     setLoading(true)
     setError('')
-    fetch(`${CONFIG.API_BASE}/app-api/view/survey-data?slug=${surveySlug}`)
+    let alive = true
+    fetch(`${CONFIG.API_BASE}/app-api/view/survey-data?slug=${encodeURIComponent(surveySlug)}`)
       .then(r => {
         if (!r.ok) throw new Error(t('sv.pgFail'))
         return r.json()
       })
       .then(d => {
+        if (!alive) return
         setData(d)
         setLoading(false)
       })
       .catch(err => {
+        if (!alive) return
         setError(friendlyError(err))
         setLoading(false)
       })
+    return () => { alive = false }
   }, [surveySlug])
 
   const handleSubmit = async (e: React.FormEvent) => {

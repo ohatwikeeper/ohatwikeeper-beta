@@ -187,7 +187,7 @@ export default function RLinksPage() {
           title={<>{t('rl.title')} <span className="font-mono text-sm font-normal text-d-text3">r-links</span></>}
           desc={t('rl.desc')}
           right={
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <a
               href="/app-api/r-links/export/csv"
               download
@@ -722,7 +722,7 @@ function LinkEditorModal({
           ))}
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto overscroll-contain">
           {tab === 'basic' && (
             <>
               <div>
@@ -1079,7 +1079,7 @@ function AccessLogsModal({ link, onClose }: { link: ShortLink; onClose: () => vo
         </div>
 
         {/* Logs Table */}
-        <div className="flex-1 overflow-auto p-4">
+        <div className="flex-1 overflow-auto overscroll-contain p-4">
           {loading ? (
             <PageLoader />
           ) : logs.length === 0 ? (

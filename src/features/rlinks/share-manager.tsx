@@ -96,7 +96,7 @@ function ShareDialog({ open, share, fieldIds, base, onClose, onSaved }: { open: 
   }
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose() }}>
-      <DialogContent className="dash-vars max-h-[90dvh] overflow-y-auto bg-d-bg text-d-text ring-d-border sm:max-w-lg">
+      <DialogContent className="dash-vars max-h-[90dvh] overflow-y-auto overscroll-contain bg-d-bg text-d-text ring-d-border sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{share ? t('rs.editFields') : t('rs.newShare')}</DialogTitle>
           <DialogDescription className="text-d-text3">{t('rs.shareDesc')}</DialogDescription>

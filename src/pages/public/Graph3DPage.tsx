@@ -1,3 +1,4 @@
+import i18n from '@/i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -93,7 +94,7 @@ export default function Graph3DPage() {
         labels.forEach((s) => { scene.remove(s); s.material.map?.dispose(); s.material.dispose() }); labels = []
         ds.filter((d) => d.m && d.z < -2.9 && d.x > -24).forEach((d) => {
           const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64
-          const g = cv.getContext('2d')!; g.fillStyle = '#d4d4d4'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${d.m}月`, 64, 34)
+          const g = cv.getContext('2d')!; g.fillStyle = '#d4d4d4'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(new Date(2000, d.m - 1, 1).toLocaleDateString(i18n.language, { month: 'short' }), 64, 34)
           const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }))
           sp.scale.set(4, 2, 1); sp.position.set(d.x + 1, 0.2, 5.2); scene.add(sp); labels.push(sp)
         })

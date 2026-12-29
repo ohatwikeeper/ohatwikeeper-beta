@@ -1,3 +1,4 @@
+import { safeInternalPath } from '@/lib/safe-redirect'
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -33,7 +34,7 @@ export default function OnboardPage() {
   const { step: p } = useParams()
   // 完了後に戻る元のページ(?r=)。同一サイト内のパスのみ許可
   const rRaw = new URLSearchParams(useLocation().search).get('r')
-  const back = rRaw && rRaw.startsWith('/') && !rRaw.startsWith('//') ? rRaw : null
+  const back = (rRaw && safeInternalPath(rRaw, '')) || null
   const q = back ? `?r=${encodeURIComponent(back)}` : ''
   const step = STEPS.includes(p as Step) ? (p as Step) : 'lang'
   const idx = STEPS.indexOf(step)
@@ -49,8 +50,10 @@ export default function OnboardPage() {
       if (d?.notify) setFlags((f) => ({ ...f, ...Object.fromEntries(Object.keys(f).map((k) => [k, !!d.notify[k]])) }))
     }).catch(() => {})
   }, [step, s.logged_in])
-  if (!s.ready || !o.ready) return null
+  if (!s.ready) return null
+  // 未ログインでは useOnboard が読み込みを始めないので、o.ready を待たずにログインへ送る
   if (!s.logged_in) return <Navigate to="/login?r=/onboard/lang" replace />
+  if (!o.ready) return null
   const must = requiredStep(o)
   // /onboard だけで来たら、続きのステップへ(完了済みならダッシュボードへ)
   if (!p) return <Navigate to={must || o.active ? `/onboard/${must ?? o.step}${q}` : (back ?? '/dashboard')} replace />

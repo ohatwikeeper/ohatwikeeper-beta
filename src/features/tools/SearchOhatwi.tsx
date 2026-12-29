@@ -31,8 +31,8 @@ export default function SearchOhatwi() {
   useEffect(() => {
     setSaved(null); setSel(new Set())
     loadSession().then(s => { if (!s.logged_in) { setStatus(tr('tl.needLogin')); return } })
-    if (uuid) apiGet<any>(`${P}/session/${uuid}`).then(setSaved).catch(e => setStatus(friendlyError(e)))
-    else apiGet<{ items: Hist[] }>(`${P}/history`).then(r => setHist(r.items)).catch(() => {})
+    if (uuid) apiGet<any>(`${P}/session/${encodeURIComponent(uuid)}`).then(setSaved).catch(e => setStatus(friendlyError(e)))
+    else apiGet<{ items: Hist[] }>(`${P}/history`).then(r => setHist(Array.isArray(r?.items) ? r.items : [])).catch(() => {})
   }, [uuid])
 
   async function run() {

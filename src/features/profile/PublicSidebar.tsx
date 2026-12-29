@@ -73,7 +73,7 @@ export function PublicProfileCard({ profile, publicUuid }: {
         </div>
       </div>
 
-      <h1 className="mt-4 font-[family-name:var(--d-serif)] text-2xl font-semibold leading-tight tracking-tight">
+      <h1 className="mt-4 font-[family-name:var(--d-serif)] text-2xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">
         {showX ? profile.name : t('nb.user')}
       </h1>
       <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">

@@ -81,7 +81,7 @@ export default function SearchBox({ value, onChange, onSubmit }: { value: string
         }}
       />
       {open && (
-        <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-[60vh] overflow-y-auto rounded-xl border border-d-border bg-d-med p-1 shadow-xl">
+        <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-[60vh] overflow-y-auto overscroll-contain rounded-xl border border-d-border bg-d-med p-1 shadow-xl">
           {items.map((it, i) => (
             <button key={it.key} type="button" onMouseDown={(e) => { e.preventDefault(); pick(it) }} onMouseEnter={() => setActive(i)}
               className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left ${i === active ? 'bg-d-light' : ''}`}>

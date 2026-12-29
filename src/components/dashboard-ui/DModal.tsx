@@ -52,8 +52,8 @@ function PlainModal({ open, onClose, title, bare, side, closeOnBackdrop = true, 
         <Dialog.Popup
           className={cn(
             side
-              ? 'dash-vars fixed inset-y-0 right-0 z-[1001] flex w-[440px] max-w-full flex-col overflow-y-auto border-l border-d-border bg-d-med p-6 pt-8 text-d-text shadow-2xl outline-none transition-transform duration-300 ease-out data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full'
-              : 'dash-vars fixed left-1/2 top-1/2 z-[1001] max-h-[92vh] w-[550px] max-w-[90vw] -translate-x-1/2 -translate-y-1/2 overflow-y-auto text-d-text outline-none transition-all duration-300 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0',
+              ? 'dash-vars fixed inset-y-0 right-0 z-[1001] flex w-[440px] max-w-full flex-col overflow-y-auto overscroll-contain border-l border-d-border bg-d-med p-6 pt-8 text-d-text shadow-2xl outline-none transition-transform duration-300 ease-out data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full'
+              : 'dash-vars fixed left-1/2 top-1/2 z-[1001] max-h-[92vh] w-[550px] max-w-[90vw] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain text-d-text outline-none transition-all duration-300 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0',
             !side && (bare ? 'w-auto' : 'rounded-2xl border border-d-border bg-d-med p-8'),
             className,
           )}

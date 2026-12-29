@@ -59,7 +59,10 @@ export default function SearchView() {
     setAdv(Object.fromEntries(ADV.map((a) => [a.key, sp.get(a.key) ?? ''])))
     setData(null); setError(false)
     const c = new AbortController()
-    fetch(`/app-api/view/search-data/?${qs}`, { signal: c.signal }).then((r) => r.json()).then(setData)
+    fetch(`/app-api/view/search-data/?${qs}`, { signal: c.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      // エラー応答や形の違う応答をそのまま描画すると例外になるので、結果の配列を確かめてから使う
+      .then((d) => { if (Array.isArray(d?.users) && Array.isArray(d?.posts) && Array.isArray(d?.summary)) setData(d); else setError(true) })
       .catch((e) => { if (e?.name !== 'AbortError') setError(true) })
     return () => c.abort()
   }, [qs]) // eslint-disable-line react-hooks/exhaustive-deps

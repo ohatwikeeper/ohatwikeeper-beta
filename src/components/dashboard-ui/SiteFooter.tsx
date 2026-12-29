@@ -20,12 +20,13 @@ const link = 'inline-flex items-center gap-1.5 whitespace-nowrap text-xs !text-d
 
 /** beta 限定: 本番との差(コミット数・変更ファイル数) */
 function BetaDiff() {
+  const { t } = useTranslation()
   const [d, setD] = useState<{ c: number; f: number } | null>(null)
   useEffect(() => {
-    fetch('/app-api/beta-info').then((r) => r.json()).then((j) => setD({ c: j.commits?.length ?? 0, f: j.files?.length ?? 0 })).catch(() => {})
+    fetch('/app-api/beta-info').then((r) => r.json()).then((j) => setD({ c: j.count ?? 0, f: j.fileCount ?? 0 })).catch(() => {})
   }, [])
   if (!d) return null
-  return <div className="text-[10px] text-d-text3"><Link to="/beta/diff" className="hover:text-d-text2 hover:underline">本番との差: {d.c}コミット / {d.f}ファイル</Link></div>
+  return <div className="text-[10px] text-d-text3"><Link to="/beta/diff" className="hover:text-d-text2 hover:underline">{t('bt.footDiff', { c: d.c, f: d.f })}</Link></div>
 }
 
 /** サイドバー下部のフッター(カードなし) */

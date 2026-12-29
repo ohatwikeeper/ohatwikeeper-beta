@@ -17,9 +17,9 @@ export default function RecordDeletePanel({ record, onCancel, onConfirm }: { rec
         <Dialog.Backdrop className="dash-vars fixed inset-0 z-[900] bg-black/40 backdrop-blur-sm transition-all duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <Dialog.Popup initialFocus={false} className="dash-vars fixed right-0 top-0 z-[901] flex h-full w-[460px] max-w-full flex-col border-l border-d-border bg-d-bg text-d-text outline-none transition-transform duration-300 ease-out data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full">
           {r && (
-              <div className="flex-1 overflow-y-auto px-5 pb-6 pt-14">
-                <Dialog.Title className="text-lg font-semibold">このおはツイを削除しますか？</Dialog.Title>
-                <p className="mt-1 text-sm text-d-text2">削除すると元に戻せません。</p>
+              <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-6 pt-14">
+                <Dialog.Title className="text-lg font-semibold">{t('rb.delAsk')}</Dialog.Title>
+                <p className="mt-1 text-sm text-d-text2">{t('rb.delNote')}</p>
                 <div className="mt-5 rounded-xl border border-d-border p-4">
                   <div className="font-mono text-[11px] tracking-wider text-d-text3">{shortDate(r.date)}</div>
                   <p className="mt-2 whitespace-pre-wrap break-words text-base leading-relaxed">{r.text}</p>
@@ -35,7 +35,7 @@ export default function RecordDeletePanel({ record, onCancel, onConfirm }: { rec
                 </div>
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   <button type="button" autoFocus onClick={onCancel} className="h-11 rounded-full border border-d-border text-sm font-medium text-d-text transition-colors hover:bg-d-med">{t('lg.cancel')}</button>
-                  <button type="button" onClick={() => onConfirm(r.uniqid)} className="h-11 rounded-full bg-destructive text-sm font-semibold text-white transition-opacity hover:opacity-90">削除する</button>
+                  <button type="button" onClick={() => onConfirm(r.uniqid)} className="h-11 rounded-full bg-destructive text-sm font-semibold text-white transition-opacity hover:opacity-90">{t('cm.delete')}</button>
                 </div>
               </div>
           )}

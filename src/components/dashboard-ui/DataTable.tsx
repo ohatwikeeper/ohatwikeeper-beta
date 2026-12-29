@@ -32,7 +32,7 @@ export default function DataTable<T>({ columns, data, className = 'max-h-[28rem]
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <div className={`${className} overflow-y-auto border-t border-d-border`}>
+      <div className={`${className} overflow-y-auto overscroll-contain border-t border-d-border`}>
         <Table>
           <TableHeader className="bg-d-med sticky top-0">
             {table.getHeaderGroups().map(g => (

@@ -24,6 +24,8 @@ type Res = { upload: { filename: string; username: string; display_name: string 
 /** tweet.js から指定条件のツイートURLを抽出(旧 tools/get_tweeturl) */
 export default function GetTweetUrl() {
   const { id } = useParams()
+  const { t } = useTranslation()
+  useEffect(() => { document.title = `${t('tl.tuTitle')} - おはツイKeeper` }, [t])
   return id ? <Search id={id} /> : <Upload />
 }
 
@@ -91,7 +93,7 @@ function Search({ id }: { id: string }) {
     loadSession()
     const qs = new URLSearchParams({ ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)), p: String(page) })
     if (!applied && page === 1 && res) return
-    apiGet<Res>(`${P}/${id}?${applied ? new URLSearchParams(applied) : qs}`).then(setRes).catch((e) => setErr(friendlyError(e)))
+    apiGet<Res>(`${P}/${encodeURIComponent(id ?? '')}?${applied ? new URLSearchParams(applied) : qs}`).then(setRes).catch((e) => setErr(friendlyError(e)))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, applied, page])
 

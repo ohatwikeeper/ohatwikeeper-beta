@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 import { IS_BETA } from '@/lib/beta/env'
+import { sanitize } from '@/lib/dashboard/format'
 
 interface Card { public_uuid: string; name: string; screen_name: string; avatar_url: string; banner_url: string | null; bio_html: string; following: number; followers: number; records: number }
 const cache = new Map<string, Card | null>()
@@ -9,6 +11,7 @@ const num = (n: number) => n.toLocaleString()
 
 /** beta 限定: [data-user-card="<public_uuid>"] にホバーすると X 風のプロフィールカードを表示する */
 export default function UserHoverCard() {
+  const { t } = useTranslation()
   const [st, setSt] = useState<{ uuid: string; card: Card; x: number; y: number } | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const hold = useRef(false)
@@ -58,11 +61,11 @@ export default function UserHoverCard() {
               <div className="truncate text-base font-bold text-d-text">{c.name}</div>
               {c.screen_name && <div className="truncate text-sm text-d-text3">@{c.screen_name}</div>}
             </Link>
-            {c.bio_html && <div className="mt-2 line-clamp-4 text-sm leading-5 text-d-text [&_a]:text-d-accent" dangerouslySetInnerHTML={{ __html: c.bio_html }} />}
+            {c.bio_html && <div className="mt-2 line-clamp-4 text-sm leading-5 text-d-text [&_a]:text-d-accent" dangerouslySetInnerHTML={{ __html: sanitize(c.bio_html) }} />}
             <div className="mt-3 flex justify-between gap-3 whitespace-nowrap text-xs text-d-text3">
-              <span><b className="text-d-text">{num(c.following)}</b> フォロー</span>
-              <span><b className="text-d-text">{num(c.followers)}</b> フォロワー</span>
-              <span><b className="text-d-text">{num(c.records)}</b>おはツイ</span>
+              <span><b className="text-d-text">{num(c.following)}</b> {t('uc.following')}</span>
+              <span><b className="text-d-text">{num(c.followers)}</b> {t('uc.followers')}</span>
+              <span><b className="text-d-text">{num(c.records)}</b> {t('uc.posts')}</span>
             </div>
           </div>
         </motion.div>

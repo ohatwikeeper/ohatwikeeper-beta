@@ -57,19 +57,23 @@ export default function FolderViewPage() {
 
     setLoading(true)
     setError('')
-    fetch(`${CONFIG.API_BASE}/app-api/view/folder-view?uuid=${publicUuid}&slug=${slug}`)
+    let alive = true
+    fetch(`${CONFIG.API_BASE}/app-api/view/folder-view?uuid=${encodeURIComponent(publicUuid)}&slug=${encodeURIComponent(slug)}`)
       .then(r => {
         if (!r.ok) throw new Error(t('fd.loadFail'))
         return r.json()
       })
       .then(d => {
+        if (!alive) return
         setData(d)
         setLoading(false)
       })
       .catch(err => {
+        if (!alive) return
         setError(friendlyError(err))
         setLoading(false)
       })
+    return () => { alive = false }
   }, [publicUuid, slug])
 
   return (

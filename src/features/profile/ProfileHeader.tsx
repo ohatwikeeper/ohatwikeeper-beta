@@ -83,7 +83,7 @@ export default function ProfileHeader({ profile, onTour, theme, onToggleTheme }:
           </IconStack>
         </div>
       </div>
-      <h1 className="mt-4 font-[family-name:var(--d-serif)] text-2xl font-semibold tracking-tight leading-tight">
+      <h1 className="mt-4 font-[family-name:var(--d-serif)] text-2xl font-semibold tracking-tight leading-tight [overflow-wrap:anywhere]">
         {showX ? profile.name : t('nb.user')}
       </h1>
       <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">

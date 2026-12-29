@@ -7,6 +7,7 @@ import { AlertCircle, ArrowLeft, KeyRound, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { startAuthentication, browserSupportsWebAuthn } from '@simplewebauthn/browser'
+import { safeInternalPath } from '@/lib/safe-redirect'
 
 interface AuthState { csrf: string; logged_in: boolean; error: string | null }
 
@@ -43,7 +44,7 @@ export default function LoginPage() {
     document.title = `${t('lg.title')} - おはツイKeeper`
     fetch('/app-api/auth/state', { credentials: 'include' }).then((x) => x.json()).then((a: AuthState) => {
       // ログイン済みなら移動先(同一サイトのパスのみ)かダッシュボードへ
-      if (a.logged_in && !new URLSearchParams(window.location.search).has('action')) { window.location.replace(/^\/(?![\/\\])/.test(r) ? r : '/dashboard'); return }
+      if (a.logged_in && !new URLSearchParams(window.location.search).has('action')) { window.location.replace(safeInternalPath(r)); return }
       setSt(a)
     }).catch(() => setSt({ csrf: '', logged_in: false, error: t('lg.loadFail') }))
   }, [])
@@ -145,9 +146,12 @@ export default function LoginPage() {
                 </AnimatePresence>
               </div>
             )}
-            <Button type="button" disabled={busy !== null} onClick={() => { setBusy('lapount'); window.location.href = '/auth/lapount/start' + (r ? `?r=${encodeURIComponent(r)}` : '') }} className="h-14 w-full gap-3 rounded-full border border-d-border bg-d-bg text-[15px] font-bold text-d-text transition-transform hover:bg-d-border/40 active:scale-[0.97]">
-              <span className="text-lg font-black text-d-accent">L</span>Lapount でログイン
-            </Button>
+            <form method="POST" action={'/auth/lapount/start' + (r ? `?r=${encodeURIComponent(r)}` : '')} onSubmit={() => setBusy('lapount')}>
+              <input type="hidden" name="csrf_token" value={st?.csrf ?? ''} />
+              <Button type="submit" disabled={!st?.csrf || busy !== null} className="h-14 w-full gap-3 rounded-full border border-d-border bg-d-bg text-[15px] font-bold text-d-text transition-transform hover:bg-d-border/40 active:scale-[0.97]">
+                <span className="text-lg font-black text-d-accent">L</span>{t('lg.withLapount')}
+              </Button>
+            </form>
           </div>
           </div>
 

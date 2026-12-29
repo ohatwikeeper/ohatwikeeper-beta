@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import i18n from '@/i18n'
 import { useDashboard } from '@/lib/dashboard/hooks'
+import { friendlyError } from '@/lib/dashboard/api'
 
 // 実際の `ohax` コマンドと同じ出力(サーバーが curl 向けに返す ANSI テキスト)をブラウザ上のターミナルで表示する
 const KEY = 'ohax_term_user'
 const HIST_KEY = 'ohax_term_hist'
 const LINES_KEY = 'ohax_term_lines'
-const load = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? '') as T } catch { return d } }
+// 保存値が壊れていても描画で落ちないよう、配列かつ要素の形が合うものだけを採用する
+const load = <T,>(k: string, d: T[], ok: (x: unknown) => x is T): T[] => {
+  try { const v: unknown = JSON.parse(localStorage.getItem(k) ?? ''); return Array.isArray(v) ? v.filter(ok) : d } catch { return d }
+}
+const isStr = (x: unknown): x is string => typeof x === 'string'
 const help = () => `${i18n.t('tm.cmds')}
   ohax [<user>] | ohax profile [<user>]   ${i18n.t('tm.profile')}
   ohax graph|grass|awards|gallery [<user>]
@@ -16,6 +21,9 @@ const help = () => `${i18n.t('tm.cmds')}
   clear / clr                              ${i18n.t('tm.clear')}`
 
 type Line = { kind: 'in' | 'out'; text: string }
+const isLine = (x: unknown): x is Line => !!x && typeof x === 'object' && ((x as Line).kind === 'in' || (x as Line).kind === 'out') && typeof (x as Line).text === 'string'
+// OSC8 のリンク先は http(s) だけをリンクにする
+const safeHref = (h: string) => (/^https?:\/\//i.test(h) ? h : '')
 
 // ANSI(SGR・24bit色・OSC8リンク)を React 要素へ変換
 const ANSI16 = ['#000', '#cd3131', '#0dbc79', '#e5e510', '#2472c8', '#bc3fbc', '#11a8cd', '#e5e5e5', '#666', '#f14c4c', '#23d18b', '#f5f543', '#3b8eea', '#d670d6', '#29b8db', '#fff']
@@ -55,7 +63,7 @@ function ansi(text: string): ReactNode[] {
       const el = <span key={i++} style={style}>{cells(m[3])}</span>
       out.push(href ? <a key={i++} href={href} target="_blank" rel="noreferrer" className="underline">{el}</a> : el)
     } else if (m[2] !== undefined) {
-      href = m[2]
+      href = safeHref(m[2])
     } else {
       const p = m[1] === '' ? [0] : m[1].split(';').map(Number)
       for (let k = 0; k < p.length; k++) {
@@ -82,13 +90,14 @@ function ansi(text: string): ReactNode[] {
 export default function TerminalPage() {
   const { data } = useDashboard()
   const self = (data as { account?: { public_uuid?: string } } | undefined)?.account?.public_uuid
-  const [lines, setLines] = useState<Line[]>(() => load<Line[]>(LINES_KEY, [{ kind: 'out', text: i18n.t('tm.intro') }]))
+  const [lines, setLines] = useState<Line[]>(() => load<Line>(LINES_KEY, [{ kind: 'out', text: i18n.t('tm.intro') }], isLine))
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
-  const hist = useRef<string[]>(load<string[]>(HIST_KEY, []))
+  const hist = useRef<string[]>(load<string>(HIST_KEY, [], isStr))
   const hi = useRef(hist.current.length)
   const box = useRef<HTMLDivElement>(null)
   const get = () => { try { return localStorage.getItem(KEY) || self || '' } catch { return self || '' } }
+  useEffect(() => { document.title = `${i18n.t('cp.terminal')} - おはツイKeeper` }, [])
   useEffect(() => {
     box.current?.scrollTo({ top: box.current.scrollHeight })
     // 出力も保持(容量超過に備え新しい方から約400KB分)
@@ -100,8 +109,10 @@ export default function TerminalPage() {
 
   const cli = async (args: string[]) => {
     const w = Math.floor(((box.current?.clientWidth ?? 800) - 32) / 8.4)
-    const r = await fetch(`/app-api/view/term?${args.map((x) => `a=${encodeURIComponent(x)}`).join('&')}&width=${w}`).then((x) => x.json())
-    return (r.text as string).replace(/\n+$/, '')
+    const res = await fetch(`/app-api/view/term?${args.map((x) => `a=${encodeURIComponent(x)}`).join('&')}&width=${w}`)
+    const r = await res.json().catch(() => null) as { text?: unknown; error?: unknown } | null
+    if (typeof r?.text !== 'string') throw new Error(typeof r?.error === 'string' ? r.error : i18n.t('ae.fallback'))
+    return r.text.replace(/\n+$/, '')
   }
 
   const run = async (cmd: string) => {
@@ -133,6 +144,8 @@ export default function TerminalPage() {
       }
       const hasUser = rest.slice(isCmd ? 1 : 0).some((x, i, arr) => !x.startsWith('-') && !/^\d+$/.test(x) && !(i > 0 && arr[i - 1].startsWith('-')))
       add(await cli(!isCmd || hasUser ? rest : [...rest, get()].filter(Boolean)))
+    } catch (e) {
+      add(friendlyError(e))
     } finally { setBusy(false) }
   }
 
@@ -155,13 +168,13 @@ export default function TerminalPage() {
 
   return (
     <div className="pt-6">
-      <div ref={box} onClick={() => document.getElementById('term-in')?.focus()} className="h-[calc(100vh-6rem)] overflow-auto rounded-xl border border-[var(--arc-border)] bg-[#0b0d10] p-4 font-mono text-[13px] [font-variant-ligatures:none] leading-snug text-[#d4d4d4]">
+      <div ref={box} onClick={() => document.getElementById('term-in')?.focus()} className="h-[calc(100vh-6rem)] overflow-auto overscroll-contain rounded-xl border border-[var(--arc-border)] bg-[#0b0d10] p-4 font-mono text-[13px] [font-variant-ligatures:none] leading-snug text-[#d4d4d4]">
         {lines.map((l, i) => l.kind === 'in'
           ? <div key={i}><span className="text-[#22d3ee]">$</span> {l.text}</div>
           : <pre key={i} className="m-0 whitespace-pre font-[inherit]">{ansi(l.text)}</pre>)}
         <form onSubmit={submit} className="flex gap-2">
           <span className="text-[#22d3ee]">$</span>
-          <input id="term-in" autoFocus value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKey} disabled={busy} spellCheck={false} autoComplete="off" className="min-w-0 flex-1 border-0 bg-transparent p-0 text-inherit outline-none" />
+          <input id="term-in" aria-label={i18n.t('cp.terminal')} autoFocus value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKey} disabled={busy} spellCheck={false} autoComplete="off" className="min-w-0 flex-1 border-0 bg-transparent p-0 text-inherit outline-none" />
         </form>
       </div>
     </div>

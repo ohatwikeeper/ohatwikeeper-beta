@@ -52,19 +52,23 @@ export default function DetailsPage() {
 
     setLoading(true)
     setError('')
-    fetch(`${CONFIG.API_BASE}/app-api/view/details-data?id=${id}`)
+    let alive = true
+    fetch(`${CONFIG.API_BASE}/app-api/view/details-data?id=${encodeURIComponent(id)}`)
       .then(r => {
         if (!r.ok) throw new Error(tr('dt.fail'))
         return r.json()
       })
       .then(d => {
+        if (!alive) return
         setData(d)
         setLoading(false)
       })
       .catch(err => {
+        if (!alive) return
         setError(friendlyError(err))
         setLoading(false)
       })
+    return () => { alive = false }
   }, [id])
 
   const r = data?.record
@@ -87,8 +91,8 @@ export default function DetailsPage() {
         ) : data && r ? (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <Link to={CONFIG.PAGES.PROFILE(data.user.public_uuid)} className={step}>
-                <i className="bx bx-arrow-back" />{tr('dt.back', { n: data.user.display_name })}
+              <Link to={CONFIG.PAGES.PROFILE(data.user.public_uuid)} className={`${step} max-w-full`}>
+                <i className="bx bx-arrow-back shrink-0" /><span className="min-w-0 truncate">{tr('dt.back', { n: data.user.display_name })}</span>
               </Link>
             </div>
 
@@ -99,9 +103,9 @@ export default function DetailsPage() {
                     {data.user.x_icon && <img src={data.user.x_icon} alt="" className="size-12 shrink-0 rounded-full border border-d-border" />}
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-base font-bold">{data.user.display_name}</div>
-                      <div className="text-xs text-d-text3">@{data.user.x_username}</div>
+                      <div className="truncate text-xs text-d-text3">@{data.user.x_username}</div>
                     </div>
-                    <div className="text-right text-xs text-d-text3">
+                    <div className="shrink-0 text-right text-xs text-d-text3">
                       <div>{tr('dt.at')}</div>
                       <div className="mt-0.5 font-mono text-d-text">{r.date}</div>
                     </div>

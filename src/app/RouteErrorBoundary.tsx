@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
+import i18n from '@/i18n'
 
 /** デプロイ後に古いチャンクが消えて動的 import が失敗した場合の判定 */
 export const isChunkError = (e: unknown) =>
@@ -36,11 +37,11 @@ class Boundary extends Component<P, S> {
     if (!this.state.error) return this.props.children
     return (
       <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-3 px-4 text-center">
-        <h1 className="text-lg font-bold text-d-text">ページの表示中に問題が発生しました</h1>
-        <p className="text-sm text-d-text3">更新直後や通信の不調で起きることがあります。再読み込みすると直る場合があります。</p>
+        <h1 className="text-lg font-bold text-d-text">{i18n.t('eb.title')}</h1>
+        <p className="text-sm text-d-text3">{i18n.t('eb.desc')}</p>
         <div className="flex gap-2">
-          <button type="button" className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground" onClick={() => location.reload()}>再読み込み</button>
-          <button type="button" className="rounded-lg border border-d-border px-4 py-2 text-sm text-d-text" onClick={() => { location.href = '/' }}>トップへ</button>
+          <button type="button" className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground" onClick={() => location.reload()}>{i18n.t('update.reload')}</button>
+          <button type="button" className="rounded-lg border border-d-border px-4 py-2 text-sm text-d-text" onClick={() => { location.href = '/' }}>{i18n.t('lg.toTop')}</button>
         </div>
       </div>
     )
