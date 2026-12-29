@@ -109,7 +109,10 @@ export default function OnboardPage() {
           <Head t={tr('ob2.xT')} d={tr('ob3.xReq')} req={tr('ob3.req')} />
           {!o.needX
             ? <Alert className="[&>svg]:translate-y-0 [&>svg]:self-center"><Check className="text-emerald-400" /><AlertTitle>{tr('ob2.xOk')}</AlertTitle>{o.xUser && <AlertDescription>@{o.xUser}</AlertDescription>}</Alert>
-            : <Button onClick={() => { window.location.href = `/login?action=login&provider=x&csrf=${encodeURIComponent(s.csrf_token)}&r=${encodeURIComponent(`/onboard/x${q}`)}` }} className="w-full">{tr('ob2.xGo')}</Button>}
+            : <div className="space-y-3">
+              <Button onClick={() => { window.location.href = `/login?action=login&provider=x&csrf=${encodeURIComponent(s.csrf_token)}&r=${encodeURIComponent(`/onboard/x${q}`)}` }} className="w-full">{tr('ob2.xGo')}</Button>
+              <p className="text-pretty text-sm text-d-text3">{tr('ob3.xLock')}</p>
+            </div>}
           <Nav back={o.active ? () => go('terms') : undefined} next={next} nextLabel={tr('ob2.next')} disabled={o.needX} />
         </>}
 
