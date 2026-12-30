@@ -56,7 +56,7 @@ export default function PasskeySection() {
               <div className="min-w-0 flex-1">
                 {editing?.id === p.id ? (
                   <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void act(() => apiSend(`passkeys/${p.id}`, 'PATCH', { name: editing.name }), t('pk.saved')).then(() => setEditing(null)) }}>
-                    <Input value={editing.name} maxLength={64} onChange={(e) => setEditing({ id: p.id, name: e.target.value })} className="h-8" autoFocus />
+                    <Input value={editing.name} maxLength={64} aria-label={t('pk.rename')} onChange={(e) => setEditing({ id: p.id, name: e.target.value })} className="h-8" autoFocus />
                     <Button type="submit" size="sm" variant="outline" disabled={busy || !editing.name.trim()} className="border-d-border">{t('st.save')}</Button>
                   </form>
                 ) : (
@@ -76,7 +76,7 @@ export default function PasskeySection() {
 
       {supported ? (
         <div className="mt-3 flex max-w-md gap-2">
-          <Input value={name} maxLength={64} placeholder={t('pk.name')} onChange={(e) => setName(e.target.value)} />
+          <Input value={name} maxLength={64} aria-label={t('pk.name')} placeholder={t('pk.name')} onChange={(e) => setName(e.target.value)} />
           <Button variant="outline" disabled={busy} onClick={add} className="border-d-border shrink-0">{t('pk.add')}</Button>
         </div>
       ) : <p className="text-xs text-d-text3 mt-3">{t('pk.unsupported')}</p>}

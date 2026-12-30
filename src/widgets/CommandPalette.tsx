@@ -217,7 +217,7 @@ export default function CommandPalette() {
     </button>
       <CommandDialog open={open} onOpenChange={v => { if (v) setOpen(true); else close() }} title={t('cp.title')} description={t('cp.desc')} className="dash-scope !min-h-0 !top-[10vh] sm:max-w-xl">
         <Command shouldFilter={false} className="dash-scope !min-h-0">
-          <CommandInput placeholder={t('cp.placeholder')} value={query} onValueChange={setQuery} />
+          <CommandInput aria-label={t('cp.placeholder')} placeholder={t('cp.placeholder')} value={query} onValueChange={setQuery} />
           <CommandList className="max-h-[min(24rem,60vh)]">
             {filtered.length === 0 && <CommandEmpty>{t('cp.empty')}</CommandEmpty>}
             {groups.map(([g, its]) => (

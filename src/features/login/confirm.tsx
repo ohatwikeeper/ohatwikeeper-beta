@@ -62,8 +62,8 @@ export default function ConfirmLoginPage() {
         {err && <p className="mt-5 w-full rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-400">{err}</p>}
         {step === 'email' ? (
           <form className="mt-8 flex w-full flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void run(async () => { const d = await post('request_otp', { csrf: reg.csrf, email, invitation_code: code }); setWait(d.resend_after ?? 60); setExp(Date.now() + 600000); setStep('otp') }) }}>
-            <Input type="email" required placeholder={t('lg.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
-            {reg.invitation_required && <Input required placeholder={t('lg.invite')} value={code} onChange={(e) => setCode(e.target.value)} />}
+            <Input type="email" required aria-label={t('lg.email')} placeholder={t('lg.email')} value={email} onChange={(e) => setEmail(e.target.value)} />
+            {reg.invitation_required && <Input required aria-label={t('lg.invite')} placeholder={t('lg.invite')} value={code} onChange={(e) => setCode(e.target.value)} />}
             <Button type="submit" disabled={busy}>{t('lg.sendCode')}</Button>
           </form>
         ) : (

@@ -30,6 +30,7 @@ import { toast } from '@/lib/toast'
 import { onCommand, type DashCommand } from '@/lib/commands'
 import RecordPanel from '@/features/records/RecordPanel'
 import RecordsSection from '@/features/records/RecordsSection'
+import LoadFailed from '@/components/dashboard-ui/LoadFailed'
 import {
   BulkAddModal, ImageModal, NotificationsModal, ProgressOverlay, SurveyModal, ZipModal, type ProgressState,
 } from '@/features/records/Modals'
@@ -49,7 +50,7 @@ export default function DashboardPage() {
   const { t } = useTranslation()
   const { data, error, reload } = useDashboard()
   const sess = useSession()
-  const { records, reload: reloadRecords } = useRecords()
+  const { records: loaded, error: recordsError, reload: reloadRecords } = useRecords()
   const { theme, toggleTheme, accent, setAccent } = useDashTheme()
   const { pathname, search } = useLocation()
   // 居るページの ohax.pw 短縮URL(ベータ環境は ?beta で振り分け)
@@ -82,7 +83,9 @@ export default function DashboardPage() {
     } else if (!progress) localStorage.removeItem(PG_KEY)
   }, [progress])
 
-  useEffect(() => { if (isHome) document.title = i18n.t('dp.doc') }, [isHome])
+  // 未ログインならログイン画面へ移るので、分かるまで題は変えない
+  const settled = !!data || (!!error && error.code !== 'auth_required')
+  useEffect(() => { if (isHome && settled) document.title = i18n.t('dp.doc') }, [isHome, settled])
   // セットアップ(必須設定・初回オンボード)が終わるまで自動ツアーは出さない
   const ob = useOnboard(false)
   const obDone = ob.ready && !requiredStep(ob) && !ob.active
@@ -119,18 +122,25 @@ export default function DashboardPage() {
           <MobileMenu key="menu"><SiteLinks uuid={sess.public_uuid ?? ''} highlightTo={highlightTo} /></MobileMenu>
           <div key="footer" className="max-lg:hidden"><SiteFooter /></div>
         </SidebarSlot>
+      {/* 通信・時間切れ・サーバー側の失敗は、その場でやり直せるようにする。利用条件を満たさない場合(コードつき)は従来の案内 */}
+      {!error.code || error.code === 'network' || error.status >= 500 || error.status === 408 || error.status === 0 ? (
+        <div className="dash-scope"><LoadFailed error={error} onRetry={reload} className="py-24" /></div>
+      ) : (
       <div className="dash-scope flex items-center justify-center px-4">
         <div className="max-w-md rounded-2xl border border-d-border bg-d-med p-8 text-center">
           <p className="mb-4 text-d-text2">{e.text}</p>
           <a href={e.href} className="font-semibold">{e.label}</a>
         </div>
       </div>
+      )}
       </>
     )
   }
-  if (!data || !records) {
+  if (!data || (!loaded && !recordsError)) {
     return <PageLoader />
   }
+  // 記録を取得できなかったときは、0件として描かずに失敗の表示へ回す(下の loaded で分ける)
+  const records = loaded ?? []
 
   const { profile, account, stats } = data
   if (!account) {
@@ -287,7 +297,7 @@ export default function DashboardPage() {
   return (
     <>
       <SidebarSlot>
-            <ProfileHeader key="profile" profile={profile} onTour={isHome ? startTour : undefined} theme={theme} onToggleTheme={toggleTheme} accent={accent} onAccent={setAccent} />
+            <ProfileHeader key="profile" profile={profile} heading={isHome} onTour={isHome ? startTour : undefined} theme={theme} onToggleTheme={toggleTheme} accent={accent} onAccent={setAccent} />
             {data.onboarding ? <OnboardingChecklist key="onboard" data={data.onboarding} csrf={data.csrf_token} /> : !account.x_id && <XLinkPrompt key="onboard" csrf={data.csrf_token} />}
             <MobileMenu key="menu"><SiteLinks uuid={account.public_uuid} highlightTo={highlightTo} /></MobileMenu>
             <ShareCard key="share-card" url={shortUrl} title={document.title} text={shareText(t, pathname)} />
@@ -300,6 +310,8 @@ export default function DashboardPage() {
         </div>
             {!isHome ? (
               <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
+            ) : !loaded ? (
+              <LoadFailed error={recordsError} onRetry={reloadRecords} className="py-24" />
             ) : (
               <>
                 <StreakHero stats={stats} records={records} />

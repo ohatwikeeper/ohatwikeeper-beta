@@ -75,8 +75,8 @@ export function EmailChange({ onDone }: { onDone?: () => void }) {
 
         {!pending ? (
           <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); run({ action: 'request_change', new_email: email }, (d) => { setPending(d.email ?? email); setWait(d.resend_after ?? 60); setExp(Date.now() + 600000); toast.success(d.message) }) }}>
-            <label className="block text-xs font-semibold text-d-text2">{t('em.newLabel')}</label>
-            <Input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+            <label htmlFor="settings-new-email" className="block text-xs font-semibold text-d-text2">{t('em.newLabel')}</label>
+            <Input id="settings-new-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
             <Button type="submit" disabled={busy || !email} className="w-full">{busy ? t('st.sending') : t('em.sendOtp')}</Button>
             <Button type="button" variant="ghost" size="xs" className="w-full text-d-text3" onClick={closeForm}>{t('em.cancel')}</Button>
           </form>

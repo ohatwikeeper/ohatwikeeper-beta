@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, runnerImport, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
@@ -24,6 +24,17 @@ const versionFile: Plugin = {
   generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version, commit }) }) },
 }
 
+// URL ごとの題を top-dist/page-titles.json に書き出す。サーバーが HTML の <title> に差し込み、読み込み後に題が変わらないようにする
+const root = fileURLToPath(new URL('.', import.meta.url))
+const pageTitles: Plugin = {
+  name: 'page-titles',
+  apply: 'build',
+  async generateBundle() {
+    const { module } = await runnerImport<{ pageTitles: () => unknown }>(`${root}src/i18n/page-titles.ts`, { root, configFile: false, logLevel: 'error', resolve: { alias: { '@': `${root}src` } } })
+    this.emitFile({ type: 'asset', fileName: 'page-titles.json', source: JSON.stringify(module.pageTitles()) })
+  },
+}
+
 // 開発専用の /dev_login は、この端末からの要求だけを中継する(ほかは 404)。中継の規則より前に、
 // Node と同じ解釈(".." の解決と %xx の復号)をしたパスで判定する
 const devLoginGuard = (req: IncomingMessage, res: ServerResponse, next: () => void) => {
@@ -41,7 +52,7 @@ const devLoginLocalOnly: Plugin = {
 
 export default defineConfig({
   define: { __BUILD_REPO__: JSON.stringify(repo), __BUILD_VERSION__: JSON.stringify(version), __BUILD_COMMIT__: JSON.stringify(commit) },
-  plugins: [react(), tailwindcss(), versionFile, devLoginLocalOnly],
+  plugins: [react(), tailwindcss(), versionFile, pageTitles, devLoginLocalOnly],
   base: '/',
   // 遅延ロードのページ内の依存も起動時にまとめて最適化する(後から見つかって再最適化→504 Outdated Optimize Dep になるのを防ぐ)
   optimizeDeps: { entries: ['index.html', 'src/**/*.{ts,tsx}'] },

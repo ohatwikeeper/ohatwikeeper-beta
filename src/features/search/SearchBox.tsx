@@ -65,7 +65,7 @@ export default function SearchBox({ value, onChange, onSubmit }: { value: string
   return (
     <div ref={wrap} className="relative flex-1">
       <input
-        type="text" value={value} placeholder={tr('sb.ph')} autoComplete="off" enterKeyHint="search"
+        type="text" value={value} aria-label={tr('sb.ph')} placeholder={tr('sb.ph')} autoComplete="off" enterKeyHint="search"
         className="h-11 w-full rounded-xl border border-d-border bg-d-med px-4 text-d-text outline-none transition-colors placeholder:text-d-text3 focus:border-d-accent"
         onChange={(e) => { onChange(e.target.value); if (!composing.current) schedule(e.target.value, 200) }}
         onCompositionStart={() => { composing.current = true }}

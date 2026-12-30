@@ -9,12 +9,13 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
+    // Cookie の lang は、サーバーが同じ言語の <title> を返すための控え(画面側の判定には使わない)
     resources,
     fallbackLng: 'ja',
     supportedLngs: codes,
     nonExplicitSupportedLngs: true,
     interpolation: { escapeValue: false },
-    detection: { order: ['localStorage', 'navigator'], caches: ['localStorage'], lookupLocalStorage: 'lang' },
+    detection: { order: ['localStorage', 'navigator'], caches: ['localStorage', 'cookie'], lookupLocalStorage: 'lang', lookupCookie: 'lang', cookieMinutes: 60 * 24 * 365, cookieOptions: { path: '/', sameSite: 'lax' } },
   })
 
 // <html lang> を選択言語に追従させる

@@ -36,10 +36,10 @@ const Note = ({ title = '補足', children }: { title?: string; children: React.
   </div>
 )
 const Code = ({ children }: { children: string }) => (
-  <pre className="my-3 overflow-x-auto rounded-lg border border-d-border bg-d-bg p-3 font-mono text-xs leading-6 text-d-text"><code>{children}</code></pre>
+  <pre className="my-3 overflow-x-auto overscroll-x-contain rounded-lg border border-d-border bg-d-bg p-3 font-mono text-xs leading-6 text-d-text"><code>{children}</code></pre>
 )
 const Table = ({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) => (
-  <div className="my-4 overflow-x-auto rounded-lg border border-d-border">
+  <div className="my-4 overflow-x-auto overscroll-x-contain rounded-lg border border-d-border">
     <UITable className="w-full text-left text-sm">
       <TableHeader className="bg-d-med text-xs text-d-text3">
         <TableRow>{head.map((h) => <TableHead key={h} className="px-3 py-2 font-semibold">{h}</TableHead>)}</TableRow>

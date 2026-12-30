@@ -76,7 +76,7 @@ export default function LoginPage() {
       </section>
 
       {/* 右: ログイン */}
-      <section className="relative flex items-center justify-center px-8 py-12 lg:border-l lg:border-d-border lg:px-16">
+      <section className="fab-clear relative flex items-center justify-center px-8 py-12 lg:border-l lg:border-d-border lg:px-16">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }} className="w-full max-w-sm">
           <h2 className="text-3xl font-extrabold tracking-tight">{t('lg.title')}</h2>
           <p className="mt-2 text-sm text-d-text2">{t('lg.pick')}</p>
@@ -120,7 +120,7 @@ export default function LoginPage() {
             ))}
             {browserSupportsWebAuthn() && (
               <div>
-                <Button type="button" disabled={busy !== null} aria-expanded={pkOpen} onClick={() => setPkOpen((o) => !o)} className="h-14 w-full gap-3 rounded-full border border-d-border bg-d-bg text-base font-semibold text-d-text hover:bg-d-border/40">
+                <Button type="button" disabled={busy !== null} aria-expanded={pkOpen} onClick={() => setPkOpen((o) => !o)} className="h-14 w-full gap-3 rounded-full border border-d-border bg-d-bg text-[15px] font-bold text-d-text hover:bg-d-border/40">
                   <KeyRound className="size-5" />{t('lg.passkey')}
                 </Button>
                 <AnimatePresence initial={false}>

@@ -17,8 +17,9 @@ import Tip from '@/components/dashboard-ui/Tip'
 import IconStack from '@/components/dashboard-ui/IconStack'
 const Slot = ({ children }: { children: React.ReactNode }) => <span className="flex shrink-0">{children}</span>
 
-export default function ProfileHeader({ profile, onTour, theme, onToggleTheme }: {
+export default function ProfileHeader({ profile, heading = false, onTour, theme, onToggleTheme }: {
   profile: Profile
+  heading?: boolean
   onTour?: () => void
   theme: DashTheme
   onToggleTheme: (x: number, y: number) => void
@@ -28,6 +29,8 @@ export default function ProfileHeader({ profile, onTour, theme, onToggleTheme }:
   const nav = useNavigate()
   const { t, i18n } = useTranslation()
   const showX = profile.has_x_linked
+  // ページ自身の見出しがあるときは、名前を h1 にしない
+  const Name = heading ? 'h1' : 'div'
   const nums: [string, number][] = [
     ...(showX ? ([['Following', profile.following], ['Followers', profile.followers], ['Tweets', profile.tweets]] as [string, number][]) : []),
     ['Views', profile.page_views],
@@ -83,9 +86,9 @@ export default function ProfileHeader({ profile, onTour, theme, onToggleTheme }:
           </IconStack>
         </div>
       </div>
-      <h1 className="mt-4 font-[family-name:var(--d-serif)] text-2xl font-semibold tracking-tight leading-tight [overflow-wrap:anywhere]">
+      <Name className="mt-4 font-[family-name:var(--d-serif)] text-2xl font-semibold tracking-tight leading-tight [overflow-wrap:anywhere]">
         {showX ? profile.name : t('nb.user')}
-      </h1>
+      </Name>
       <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
         {showX && (
           <a href={`https://x.com/${profile.screen_name}`} target="_blank" rel="noopener" title={t('nb.viewOnX')} className="!text-d-text2 hover:!text-d-text">

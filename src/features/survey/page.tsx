@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { toast } from '@/lib/toast'
 import { ClipboardList, Lock } from 'lucide-react'
 import PageHeader from '@/components/dashboard-ui/PageHeader'
@@ -10,6 +10,8 @@ import { CONFIG } from '@/lib/config'
 import { useSession } from '@/lib/session'
 import { requiredStep, useOnboard } from '@/lib/onboard'
 import { PageLoader } from '@/components/ui/page-loader'
+import ErrorPage from '@/components/dashboard-ui/ErrorPage'
+import { useSurveyKnown } from './known'
 
 interface SurveyResponseItem {
   id: number
@@ -33,6 +35,7 @@ export default function SurveyPage() {
   const ob = useOnboard(false)
   const locked = sess.ready && (!sess.logged_in || (ob.ready && !!(requiredStep(ob) || ob.active)))
   const { t } = useTranslation()
+  const fid = useId()
   const { slug } = useParams<{ slug?: string }>()
   const surveySlug = slug || 'favoriteohatwiworld'
 
@@ -47,9 +50,13 @@ export default function SurveyPage() {
   const [submitting, setSubmitting] = useState(false)
   const [submitSuccess, setSubmitSuccess] = useState(false)
 
+  // アンケートの一覧に無い名前の URL は 404 にする
+  const known = useSurveyKnown(surveySlug)
+
   useEffect(() => {
+    if (!known) return
     document.title = `${t('sv.listTitle')} - おはツイKeeper`
-  }, [])
+  }, [known])
 
   useEffect(() => {
     setLoading(true)
@@ -107,6 +114,8 @@ export default function SurveyPage() {
     }
   }
 
+  if (known === false) return <ErrorPage />
+
   return (
     <div className="dash-scope min-h-screen bg-d-bg text-d-text">
       <div className="max-w-4xl mx-auto px-5 py-10">
@@ -145,10 +154,11 @@ export default function SurveyPage() {
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <fieldset disabled={locked} className="space-y-4 disabled:opacity-60">
                   <div>
-                    <label className="block text-xs font-medium text-d-text3 mb-1">
+                    <label htmlFor={`${fid}-world`} className="block text-xs font-medium text-d-text3 mb-1">
                       {t('sv.world')} <span className="text-red-400">*</span>
                     </label>
                     <input
+                      id={`${fid}-world`}
                       type="text"
                       required
                       placeholder={t('sv.worldPh')}
@@ -159,10 +169,11 @@ export default function SurveyPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-d-text3 mb-1">
+                    <label htmlFor={`${fid}-creator`} className="block text-xs font-medium text-d-text3 mb-1">
                       {t('sv.creator')}
                     </label>
                     <input
+                      id={`${fid}-creator`}
                       type="text"
                       placeholder={t('sv.creatorPh')}
                       value={authorName}
@@ -172,10 +183,11 @@ export default function SurveyPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-d-text3 mb-1">
+                    <label htmlFor={`${fid}-comment`} className="block text-xs font-medium text-d-text3 mb-1">
                       {t('sv.comment')}
                     </label>
                     <textarea
+                      id={`${fid}-comment`}
                       rows={3}
                       placeholder={t('sv.commentPh')}
                       value={comment}

@@ -43,7 +43,7 @@ export default function NotificationBell() {
           {unread && <span className="absolute right-2 top-2 size-2 rounded-full bg-d-danger ring-2 ring-d-bg" />}
         </PopoverTrigger>
       </Tip>
-      <PopoverContent align="end" className="w-80 p-0">
+      <PopoverContent align="end" className="w-80 p-0" aria-label={t('nb.notification')}>
         <div className="border-b border-d-border px-3 py-2 text-xs font-bold text-d-text">{t('nt.title')}</div>
         {items === null ? (
           <div className="px-3 py-6 text-center text-xs text-d-text3">…</div>

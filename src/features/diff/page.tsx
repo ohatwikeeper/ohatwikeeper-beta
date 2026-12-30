@@ -72,7 +72,6 @@ function UserPickerInput({
 
   return (
     <div className="relative flex-1 w-full">
-      {label && <label className="sr-only">{label}</label>}
       <Autocomplete
         value={value}
         onValueChange={(v: string) => {
@@ -83,7 +82,7 @@ function UserPickerInput({
         filter={null}
         itemToStringValue={(u: unknown) => (u as UserSearchResult).public_uuid}
       >
-        <AutocompleteInput placeholder={placeholder} />
+        <AutocompleteInput aria-label={label} placeholder={placeholder} />
         <AutocompleteContent>
           <AutocompleteEmpty>{t('diff.noUser')}</AutocompleteEmpty>
           <AutocompleteList>

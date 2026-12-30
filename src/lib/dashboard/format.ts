@@ -2,6 +2,9 @@ import i18n from '@/i18n'
 import DOMPurify from 'dompurify'
 
 export const fmt = (n: number | null | undefined) => (n ?? 0).toLocaleString()
+/** 幅の決まった枠に入れる数値。100万以上は有効3桁で「123万」「1.23M」のように縮める(全桁は title などで別に見せる) */
+export const fmtShort = (n: number | null | undefined, lang?: string) =>
+  Math.abs(n ?? 0) >= 1e6 ? new Intl.NumberFormat(lang, { notation: 'compact', maximumSignificantDigits: 3 }).format(n ?? 0) : fmt(n)
 
 /** サーバー生成のHTML(bioや通知本文)を安全化して埋め込む用 */
 // target=_blank を許可しているため、window.opener 経由の乗っ取り(tabnabbing)を防ぐ rel を必ず付ける

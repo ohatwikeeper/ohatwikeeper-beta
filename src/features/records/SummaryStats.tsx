@@ -48,7 +48,8 @@ export default function SummaryStats({ stats, onUpdateAll, updating }: { stats: 
             <dd className={`mt-2 text-[1.5rem] font-semibold leading-none tracking-[-0.03em] tabular-nums sm:mt-3 sm:text-[2rem] ${c.error ? 'text-d-danger' : 'text-d-text'}`}>
               {c.value}
             </dd>
-            {c.note && <div className="mt-1 truncate text-xs text-d-text3">{c.note}</div>}
+            {/* 狭い幅では「・」の位置で折り返す(省略記号で切らない) */}
+            {c.note && <div className="mt-1 text-xs text-d-text3 sm:truncate">{c.note.split(' ・ ').map((part, i, all) => <span key={i} className="inline-block">{part}{i < all.length - 1 && '\u00a0・\u00a0'}</span>)}</div>}
           </div>
         ))}
       </dl>

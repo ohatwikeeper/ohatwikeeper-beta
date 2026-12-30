@@ -30,8 +30,9 @@ const NAV: { key: PageKey; label: string; icon: string; to: (u: string) => strin
   { key: 'folders', label: 'nb.folder', icon: 'bx-folder-open', to: (u) => `/${u}/folder` },
 ]
 
-export function PublicProfileCard({ profile, publicUuid }: {
+export function PublicProfileCard({ profile, publicUuid, heading }: {
   profile: Profile
+  heading: boolean
   publicUuid: string
 }) {
   const nav = useNavigate()
@@ -41,6 +42,8 @@ export function PublicProfileCard({ profile, publicUuid }: {
   const own = !!myUuid && myUuid === publicUuid
   const { theme, toggleTheme } = useDashTheme()
   const showX = profile.has_x_linked
+  // ページ自身の見出しがあるときは、名前を h1 にしない
+  const Name = heading ? 'h1' : 'div'
   const nums: [string, number][] = [
     ...(showX ? ([['Following', profile.following], ['Followers', profile.followers], ['Tweets', profile.tweets]] as [string, number][]) : []),
     ['Views', profile.page_views],
@@ -73,9 +76,9 @@ export function PublicProfileCard({ profile, publicUuid }: {
         </div>
       </div>
 
-      <h1 className="mt-4 font-[family-name:var(--d-serif)] text-2xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">
+      <Name className="mt-4 font-[family-name:var(--d-serif)] text-2xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere]">
         {showX ? profile.name : t('nb.user')}
-      </h1>
+      </Name>
       <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
         {showX && (
           <a href={`https://x.com/${profile.screen_name}`} target="_blank" rel="noopener" title={t('nb.viewOnX')} className="!text-d-text2 hover:!text-d-text">

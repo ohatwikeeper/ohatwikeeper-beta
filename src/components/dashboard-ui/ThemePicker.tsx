@@ -68,9 +68,9 @@ export function CustomColor({ active, hex, onCommit, size = 'size-7' }: { active
               )}
               <SimpleSelect value={fmt} onChange={(v) => setFmt(v as 'hex' | 'rgb')} options={[{ value: 'hex', label: 'Hex' }, { value: 'rgb', label: 'RGB' }]} className="h-9 w-20 shrink-0" />
               {fmt === 'hex'
-                ? <HexColorInput color={color} onChange={setColor} prefixed alpha
+                ? <HexColorInput color={color} onChange={setColor} prefixed alpha aria-label={tr('tp.fav')}
                     className="h-9 w-full min-w-0 rounded-lg border border-d-border bg-d-bg px-3 font-mono text-sm uppercase text-d-text outline-none focus:border-d-accent" />
-                : <input readOnly value={rgbText(color)} className="h-9 w-full min-w-0 rounded-lg border border-d-border bg-d-bg px-3 font-mono text-sm text-d-text outline-none" />}
+                : <input readOnly value={rgbText(color)} aria-label={tr('tp.fav')} className="h-9 w-full min-w-0 rounded-lg border border-d-border bg-d-bg px-3 font-mono text-sm text-d-text outline-none" />}
             </div>
             <div className="mt-3 flex gap-2">
               {['#000000', '#6b7280', '#d1d5db', '#93c5fd', '#818cf8', '#ec4899'].map((c) => (

@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "i18n:check": "x18n check",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -63,6 +64,7 @@
     "@types/react-dom": "^19.2.3",
     "@types/three": "^0.186.0",
     "@vitejs/plugin-react": "^6.0.2",
+    "@x18n/cli": "^0.3.3",
     "oxlint": "^1.69.0",
     "shadcn": "^4.21.1",
     "tailwindcss": "^4.3.1",

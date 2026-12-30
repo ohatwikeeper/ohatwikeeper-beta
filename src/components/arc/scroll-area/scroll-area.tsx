@@ -30,6 +30,8 @@ export interface ScrollAreaProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
   snap?: CSSProperties["scrollSnapType"];
   /** Accessible name. The viewport becomes a labelled, focusable region that arrow and page keys scroll. */
   label?: string;
+  /** Lets scrolling carry on into the page once this area reaches its end (and keeps pull-to-refresh). Off by default: an area inside a page keeps the scroll to itself. Set it on the area that scrolls the whole page. */
+  chain?: boolean;
   /** Turns vertical wheel movement into horizontal scrolling for horizontal areas. Defaults to true. */
   wheelToHorizontal?: boolean;
   viewportClassName?: string;
@@ -44,7 +46,7 @@ const MIN_THUMB = 28;
 
 export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function ScrollArea({
   children, orientation = "vertical", fade = 28, scrollbars = "auto", hideDelay = 900, maxHeight, snap, label,
-  wheelToHorizontal = true, viewportClassName, viewportStyle, viewportRef, onScroll, onEdgeChange, className, ...rest
+  wheelToHorizontal = true, chain = false, viewportClassName, viewportStyle, viewportRef, onScroll, onEdgeChange, className, ...rest
 }, forwardedRef) {
   const rootRef = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
@@ -186,7 +188,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
 
   return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} data-orientation={orientation} data-scrollbars={scrollbars} {...rest}>
     <div ref={viewport} className={[styles.viewport, viewportClassName].filter(Boolean).join(" ")} data-fade={fade > 0 ? orientation : undefined}
-      style={{ maxHeight, scrollSnapType: snap, ...viewportStyle }} tabIndex={0} role={label ? "region" : undefined} aria-label={label} onScroll={handleScroll}>
+      style={{ maxHeight, scrollSnapType: snap, ...viewportStyle }} tabIndex={0} data-scroll-viewport="" data-chain={chain ? "" : undefined} role={label ? "region" : undefined} aria-label={label} onScroll={handleScroll}>
       {children}
     </div>
     {vertical && bar("y")}

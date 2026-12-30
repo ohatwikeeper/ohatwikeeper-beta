@@ -14,6 +14,10 @@
 .root[data-orientation="vertical"] > .viewport { overflow-x: hidden; overflow-y: auto; }
 .root[data-orientation="horizontal"] > .viewport { overflow-x: auto; overflow-y: hidden; }
 .root[data-orientation="both"] > .viewport { overflow: auto; }
+/* An area inside a page keeps the scroll to itself; the page-level area opts out with `chain`. */
+.root[data-orientation="vertical"] > .viewport:not([data-chain]) { overscroll-behavior-y: contain; }
+.root[data-orientation="horizontal"] > .viewport:not([data-chain]) { overscroll-behavior-x: contain; }
+.root[data-orientation="both"] > .viewport:not([data-chain]) { overscroll-behavior: contain; }
 
 /* Each fade is exactly as long as the content hidden past that edge, up to the fade size, so it grows in with the first pixels of scroll. */
 .viewport[data-fade="vertical"] {

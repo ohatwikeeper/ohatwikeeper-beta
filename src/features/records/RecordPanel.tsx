@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import DOMPurify from 'dompurify'
 import { apiGet, friendlyError } from '@/lib/dashboard/api'
-import { copyText, fmt, shortDate } from '@/lib/dashboard/format'
+import { copyText, fmt, fmtShort, shortDate } from '@/lib/dashboard/format'
 import { useFlash } from '@/lib/dashboard/hooks'
 import { useSession } from '@/lib/session'
 import type { RecordItem } from '@/lib/dashboard/types'
@@ -39,7 +39,7 @@ export const loadTwitter = () => (twLoading ??= new Promise<void>((res) => {
 }))
 
 export default function RecordPanel({ record, index, total, onClose, onStep, onDelete, onImage }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const box = useRef<HTMLDivElement>(null)
   const [embed, setEmbed] = useState<{ loading: boolean; error?: string }>({ loading: true })
   const [copied, flash] = useFlash()
@@ -117,16 +117,16 @@ export default function RecordPanel({ record, index, total, onClose, onStep, onD
 
               <dl className="mt-5 grid grid-cols-4 gap-px overflow-hidden rounded-xl border border-d-border bg-d-border">
                 {metrics.map(([l, v]) => (
-                  <div key={l} className="bg-d-bg p-3">
-                    <dt className="text-[11px] text-d-text3">{t(l)}</dt>
-                    <dd className={`mt-1 text-lg font-semibold tabular-nums tracking-tight ${r.metrics_error && l !== 'rc.metrImp' ? 'text-d-danger' : ''}`}>{fmt(v)}</dd>
+                  <div key={l} className="min-w-0 bg-d-bg p-3">
+                    <dt className="truncate text-[11px] text-d-text3">{t(l)}</dt>
+                    <dd title={fmt(v)} className={`mt-1 whitespace-nowrap text-lg font-semibold tabular-nums tracking-tight ${r.metrics_error && l !== 'rc.metrImp' ? 'text-d-danger' : ''}`}>{fmtShort(v, i18n.language)}</dd>
                   </div>
                 ))}
               </dl>
               {r.metrics_error && <Callout className="mt-3">{t('rc.metricErr')}</Callout>}
 
               <div className="mt-5 flex flex-wrap gap-2">
-                <a href={`/details/${r.detail_id}`} target="_blank" rel="noopener noreferrer" className={dbtn('default', '!text-d-text')}><i className="bx bx-detail" />{t('rc.detail')}</a>
+                {r.detail_id && <a href={`/details/${r.detail_id}`} target="_blank" rel="noopener noreferrer" className={dbtn('default', '!text-d-text')}><i className="bx bx-detail" />{t('rc.detail')}</a>}
                 <a href={r.url} target="_blank" rel="noopener noreferrer" className={dbtn('default', '!text-d-text')}><i className="bx bx-link-external" />{t('rc.orig')}</a>
                 {shortId && (
                   <button type="button" className={dbtn()} onClick={() => copyText(`https://x.ohax.pw/${shortId}`).then(flash)}>

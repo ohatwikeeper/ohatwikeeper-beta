@@ -87,9 +87,9 @@ export default function SearchOhatwi() {
           <>
             <Card>
               <CardContent className="space-y-2">
-                <label className="text-sm font-medium">{tr('tl.kwLabel')}</label>
+                <label htmlFor="tl-keyword" className="text-sm font-medium">{tr('tl.kwLabel')}</label>
                 <div className="flex gap-2">
-                  <Input value={keyword} maxLength={100} onChange={e => setKeyword(e.target.value)} onKeyDown={e => e.key === 'Enter' && !busy && run()} placeholder={tr('tl.kw')} />
+                  <Input id="tl-keyword" value={keyword} maxLength={100} onChange={e => setKeyword(e.target.value)} onKeyDown={e => e.key === 'Enter' && !busy && run()} placeholder={tr('tl.kw')} />
                   <Button disabled={busy || !keyword.trim()} onClick={run}>{busy ? <Spinner /> : <Search className="size-4" />}{tr('sr.go')}</Button>
                 </div>
                 <p className="text-xs text-d-text3">{tr('tl.kwHelp')}</p>

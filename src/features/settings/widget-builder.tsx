@@ -108,7 +108,7 @@ export function WidgetBuilder({ uuid, name, setName, onCreate, count, max }: { u
           {SELECTS.map(({ k, label, opts }) => (
             <div key={k}>
               <span className={lbl}>{tr(label)}</span>
-              <SimpleSelect value={cfg[k] as string} onChange={(v) => set(k, v as never)} options={opts.map(([v, l]) => ({ value: v, label: tr(l) }))} className="w-full" />
+              <SimpleSelect value={cfg[k] as string} onChange={(v) => set(k, v as never)} options={opts.map(([v, l]) => ({ value: v, label: tr(l) }))} className="w-full" label={tr(label)} />
             </div>
           ))}
         </div>
@@ -119,7 +119,7 @@ export function WidgetBuilder({ uuid, name, setName, onCreate, count, max }: { u
               <span className={lbl}>{tr(label)}</span>
               <div className="flex items-center gap-1.5">
                 <ColorPicker label={tr(label)} value={HEX.test(cfg[k]) ? cfg[k] : '#38bdf8'} onValueChange={(h) => set(k, h)} />
-                <Input value={cfg[k]} onChange={(e) => set(k, e.target.value)} placeholder={tr(ph)} maxLength={7} className={field + ' w-full font-mono'} />
+                <Input value={cfg[k]} onChange={(e) => set(k, e.target.value)} aria-label={tr(label)} placeholder={tr(ph)} maxLength={7} className={field + ' w-full font-mono'} />
                 {cfg[k] && <Button variant="outline" size="sm" onClick={() => set(k, '')} title={t('wb.reset')} >✕</Button>}
               </div>
             </div>
@@ -137,7 +137,7 @@ export function WidgetBuilder({ uuid, name, setName, onCreate, count, max }: { u
 
         <div className="space-y-2">
           <div className="flex gap-2">
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('wb.namePh')} className={field + ' flex-1 text-sm'} disabled={full} />
+            <Input value={name} onChange={(e) => setName(e.target.value)} aria-label={t('wb.namePh')} placeholder={t('wb.namePh')} className={field + ' flex-1 text-sm'} disabled={full} />
             <Button variant="default" className="bg-d-text text-d-bg font-bold hover:bg-d-text" onClick={() => onCreate(diffCfg(cfg))} disabled={full}>{t('wb.create')}</Button>
           </div>
           <p className="text-xs text-d-text3 tabular-nums">{count}/{max}{full ? ` ${t('wb.limit', { n: max })}` : ''}</p>

@@ -37,7 +37,22 @@ export interface ActivityHeatmapProps {
   actions?: ReactNode;
   /** Formatting locale. Fixed by default so server and client render the same labels. */
   locale?: string;
+  /** Wording for assistive technology. English when omitted. The visible summary and legend text are not affected. */
+  labels?: ActivityHeatmapLabels;
   className?: string;
+}
+
+export interface ActivityHeatmapLabels {
+  /** Name of one day cell. */
+  day: (count: number, date: Date) => string;
+  /** One legend level as counts. `to` is null for the open top level; both are zero for the empty level. */
+  range: (from: number, to: number | null) => string;
+  /** Hidden sentence that explains the legend. Receives the levels joined in order. */
+  legend: (levels: string) => string;
+  /** Name of the group of legend buttons. */
+  legendGroup: string;
+  /** Name of one legend button. Receives the text from `range`. */
+  highlight: (range: string) => string;
 }
 
 type Model = {
@@ -154,7 +169,7 @@ function RiseText({ text, reduced, children }: { text: string; reduced: boolean;
   </span>;
 }
 
-export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBUTIONS, thresholds, weekStartsOn = 0, selectedDate = null, onSelectDate, actions, locale = "en-US", className }: ActivityHeatmapProps) {
+export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBUTIONS, thresholds, weekStartsOn = 0, selectedDate = null, onSelectDate, actions, locale = "en-US", labels, className }: ActivityHeatmapProps) {
   const reduced = useReducedMotionSafe();
   const id = useId();
   // Keyed by its words, so an inline unit object does not rebuild every cell on each render.
@@ -220,6 +235,7 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
   }
   const [a, b, c] = model.thresholds;
   const ranges = [`no ${unit.other}`, a === 1 ? `1 ${unit.one}` : `1 to ${a} ${unit.other}`, `${a + 1} to ${b} ${unit.other}`, `${b + 1} to ${c} ${unit.other}`, `${c + 1} or more ${unit.other}`];
+  const spoken = labels ? [labels.range(0, 0), labels.range(1, a), labels.range(a + 1, b), labels.range(b + 1, c), labels.range(c + 1, null)] : ranges;
   const shortRanges = [`no ${unit.other}`, a === 1 ? `1 ${unit.one}` : `1–${a} ${unit.other}`, `${a + 1}–${b} ${unit.other}`, `${b + 1}–${c} ${unit.other}`, `${c + 1}+ ${unit.other}`];
   const dayCount = highlight === null ? "" : `${formats.number.format(model.perLevel[highlight])} ${model.perLevel[highlight] === 1 ? "day" : "days"}`;
   const caption = highlight === null ? "" : `${dayCount} with ${shortRanges[highlight]}`;
@@ -259,6 +275,22 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
     scroller?.addEventListener("scroll", follow, { passive: true });
     return () => scroller?.removeEventListener("scroll", follow);
   }, [tip, open, reduced, tipX, tipY, tipWidth]);
+
+  // Narrow screens: weeks slide under the weekday column. Tell the styles when that happens, and which month labels are not fully in view.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const mark = () => scroller.toggleAttribute("data-scrolled", Math.abs(scroller.scrollLeft) > 1);
+    mark();
+    scroller.addEventListener("scroll", mark, { passive: true });
+    const column = scroller.querySelector<HTMLElement>(`.${styles.weekdays}`)?.offsetWidth ?? 0;
+    const seen = new IntersectionObserver(
+      entries => entries.forEach(entry => entry.target.toggleAttribute("data-clipped", entry.intersectionRatio < .98)),
+      { root: scroller, rootMargin: `0px 0px 0px -${Math.max(0, column - 1)}px`, threshold: [.98] },
+    );
+    scroller.querySelectorAll(`.${styles.month}`).forEach(label => seen.observe(label));
+    return () => { scroller.removeEventListener("scroll", mark); seen.disconnect(); };
+  }, [model.months]);
 
   const indexOf = (element: Element | null) => {
     const cell = element?.closest<HTMLElement>("[data-index]");
@@ -335,7 +367,7 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
       const count = model.counts[index];
       const date = new Date(model.start + index * DAY);
       return <span key={col} role="gridcell" className={styles.cell} style={wave} data-index={index} data-level={model.levels[index]} tabIndex={index === tabIndexDay ? 0 : -1}
-        aria-selected={onSelectDate ? index === selectedIndex : undefined} aria-label={`${count ? formats.number.format(count) : "No"} ${noun(count, unit)}, ${formats.long.format(date)}`}
+        aria-selected={onSelectDate ? index === selectedIndex : undefined} aria-label={labels ? labels.day(count, date) : `${count ? formats.number.format(count) : "No"} ${noun(count, unit)}, ${formats.long.format(date)}`}
         onClick={() => onSelectDate?.(toIso(date.getTime()))} />;
     })}
   </div>), [model, step, maxDiagonal, tabIndexDay, selectedIndex, formats, unit, onSelectDate]);
@@ -378,16 +410,16 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
     </div>
 
     <div className={styles.legend}>
-      <span id={`${id}-legend`} className={styles.srOnly}>Darker squares mean more {unit.other}. Levels: {ranges.join(", ")}.</span>
+      <span id={`${id}-legend`} className={styles.srOnly}>{labels ? labels.legend(spoken.join(", ")) : `Darker squares mean more ${unit.other}. Levels: ${ranges.join(", ")}.`}</span>
       <span className={styles.caption} aria-live="polite">
         <RiseText text={caption} reduced={reduced}>{caption && <><span className={styles.captionLong}>{caption}</span><span className={styles.captionShort}>{dayCount}</span></>}</RiseText>
         <span className={styles.srOnly}>{caption}</span>
       </span>
       <span className={styles.scale}>
       <span className={styles.legendText} aria-hidden="true">Less</span>
-      <div className={styles.swatches} role="group" aria-label="Highlight days by level" onKeyDown={onLegendKeyDown}>
+      <div className={styles.swatches} role="group" aria-label={labels ? labels.legendGroup : "Highlight days by level"} onKeyDown={onLegendKeyDown}>
         {LEVELS.map(level => <button key={level} type="button" className={styles.swatch} data-level-key={level} data-level={level} tabIndex={level === legendFocus ? 0 : -1}
-          aria-pressed={pinned === level} aria-label={`Highlight days with ${ranges[level]}`}
+          aria-pressed={pinned === level} aria-label={labels ? labels.highlight(spoken[level]) : `Highlight days with ${ranges[level]}`}
           onClick={() => setPinned(current => current === level ? null : level)}
           onPointerEnter={() => previewLevel(level)} onPointerLeave={() => previewLevel(null)}
           onFocus={() => { setLegendFocus(level); previewLevel(level); }} onBlur={() => previewLevel(null)} />)}

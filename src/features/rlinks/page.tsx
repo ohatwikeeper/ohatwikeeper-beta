@@ -270,6 +270,7 @@ export default function RLinksPage() {
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-d-text3" />
               <Input
                 type="text"
+                aria-label={t('rl.search')}
                 placeholder={t('rl.search')}
                 value={searchQuery}
                 onChange={(e) => {
@@ -726,10 +727,10 @@ function LinkEditorModal({
           {tab === 'basic' && (
             <>
               <div>
-                <label className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
+                <label htmlFor="rl-f1" className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
                   {t('rl.destUrl')} <span className="text-red-400">*</span>
                 </label>
-                <Input
+                <Input id="rl-f1"
                   type="url"
                   required
                   placeholder="https://example.com/your-long-url..."
@@ -741,12 +742,12 @@ function LinkEditorModal({
 
               {!isEdit && (
                 <div>
-                  <label className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
+                  <label htmlFor="rl-f2" className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
                     {t('rl.slug')}
                   </label>
                   <div className="flex items-center gap-1.5 bg-d-bg border border-d-border rounded-lg px-3 py-2 text-sm">
                     <span className="text-d-text3 select-none">https://go.ohax.pw/</span>
-                    <Input
+                    <Input id="rl-f2"
                       type="text"
                       placeholder="my-link"
                       pattern="[A-Za-z0-9_-]{3,20}"
@@ -763,10 +764,10 @@ function LinkEditorModal({
               )}
 
               <div>
-                <label className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
+                <label htmlFor="rl-f3" className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
                   {t('rl.titleAdmin')}
                 </label>
-                <Input
+                <Input id="rl-f3"
                   type="text"
                   placeholder={t('rl.titlePh')}
                   value={title}
@@ -776,10 +777,10 @@ function LinkEditorModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
+                <label htmlFor="rl-f4" className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
                   {t('rl.tags')}
                 </label>
-                <Input
+                <Input id="rl-f4"
                   type="text"
                   placeholder="sns, x, campaign"
                   value={tags}
@@ -796,8 +797,8 @@ function LinkEditorModal({
                 {t('rl.utmNote')}
               </p>
               <div>
-                <label className="block text-xs font-bold text-d-text3 mb-1">{t('rl.uSource')}</label>
-                <Input
+                <label htmlFor="rl-f5" className="block text-xs font-bold text-d-text3 mb-1">{t('rl.uSource')}</label>
+                <Input id="rl-f5"
                   type="text"
                   placeholder="twitter, newsletter, discord"
                   value={utmSource}
@@ -806,8 +807,8 @@ function LinkEditorModal({
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-d-text3 mb-1">{t('rl.uMedium')}</label>
-                <Input
+                <label htmlFor="rl-f6" className="block text-xs font-bold text-d-text3 mb-1">{t('rl.uMedium')}</label>
+                <Input id="rl-f6"
                   type="text"
                   placeholder="social, post, banner"
                   value={utmMedium}
@@ -816,8 +817,8 @@ function LinkEditorModal({
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-d-text3 mb-1">{t('rl.uCampaign')}</label>
-                <Input
+                <label htmlFor="rl-f7" className="block text-xs font-bold text-d-text3 mb-1">{t('rl.uCampaign')}</label>
+                <Input id="rl-f7"
                   type="text"
                   placeholder="morning_post_2026"
                   value={utmCampaign}
@@ -827,8 +828,8 @@ function LinkEditorModal({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-d-text3 mb-1">{t('rl.uTerm')}</label>
-                  <Input
+                  <label htmlFor="rl-f8" className="block text-xs font-bold text-d-text3 mb-1">{t('rl.uTerm')}</label>
+                  <Input id="rl-f8"
                     type="text"
                     value={utmTerm}
                     onChange={(e) => setUtmTerm(e.target.value)}
@@ -836,8 +837,8 @@ function LinkEditorModal({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-d-text3 mb-1">{t('rl.uContent')}</label>
-                  <Input
+                  <label htmlFor="rl-f9" className="block text-xs font-bold text-d-text3 mb-1">{t('rl.uContent')}</label>
+                  <Input id="rl-f9"
                     type="text"
                     value={utmContent}
                     onChange={(e) => setUtmContent(e.target.value)}
@@ -851,10 +852,10 @@ function LinkEditorModal({
           {tab === 'advanced' && (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
+                <label htmlFor="rl-f10" className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
                   {t('rl.expiryLabel')}
                 </label>
-                <Input
+                <Input id="rl-f10"
                   type="datetime-local"
                   value={expiryDate}
                   onChange={(e) => setExpiryDate(e.target.value)}
@@ -864,10 +865,10 @@ function LinkEditorModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
+                <label htmlFor="rl-f11" className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
                   {t('rl.maxClicks')}
                 </label>
-                <Input
+                <Input id="rl-f11"
                   type="number"
                   min="1"
                   max="1000000"
@@ -879,10 +880,10 @@ function LinkEditorModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
+                <label htmlFor="rl-f12" className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">
                   {t('rl.pwLabel')}
                 </label>
-                <Input
+                <Input id="rl-f12"
                   type="password"
                   placeholder={isEdit ? t('rl.pwKeep') : t('rl.pwNone')}
                   value={password}
@@ -904,20 +905,20 @@ function LinkEditorModal({
                 [t('rl.fOgImg'), ogImage, setOgImage, 'url'],
                 [t('rl.fOgTitle'), ogTitle, setOgTitle, 'text'],
                 [t('rl.fOgDesc'), ogDesc, setOgDesc, 'text'],
-              ] as const).map(([lb, v, set, ty]) => (
+              ] as const).map(([lb, v, set, ty], i) => (
                 <div key={lb}>
-                  <label className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">{lb}</label>
-                  <Input type={ty} value={v} onChange={(e) => set(e.target.value)} placeholder={t('rl.optional')}
+                  <label htmlFor={`rl-dev-${i}`} className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-1.5">{lb}</label>
+                  <Input id={`rl-dev-${i}`} type={ty} value={v} onChange={(e) => set(e.target.value)} placeholder={t('rl.optional')}
                     className="w-full bg-d-bg border border-d-border rounded-lg px-3 py-2 text-sm text-d-text outline-none" />
                 </div>
               ))}
               {([
                 [t('rl.fAb'), abVariants, setAbVariants],
                 [t('rl.fGeo'), geoVariants, setGeoVariants],
-              ] as const).map(([lb, v, set]) => (
+              ] as const).map(([lb, v, set], i) => (
                 <div key={lb}>
-                  <label className="block text-xs font-bold text-d-text2 mb-1.5">{lb}</label>
-                  <Textarea rows={3} value={v} onChange={(e) => set(e.target.value)} placeholder={t('rl.emptyOff')}
+                  <label htmlFor={`rl-var-${i}`} className="block text-xs font-bold text-d-text2 mb-1.5">{lb}</label>
+                  <Textarea id={`rl-var-${i}`} rows={3} value={v} onChange={(e) => set(e.target.value)} placeholder={t('rl.emptyOff')}
                     className="w-full bg-d-bg border border-d-border rounded-lg px-3 py-2 text-xs font-mono text-d-text outline-none" />
                 </div>
               ))}
@@ -1087,7 +1088,7 @@ function AccessLogsModal({ link, onClose }: { link: ShortLink; onClose: () => vo
               {t('rl.noLogs')}
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto overscroll-x-contain">
               <Table className="w-full text-left text-xs text-d-text">
                 <TableHeader>
                   <TableRow className="border-b border-d-border/60 text-d-text3 font-semibold">

@@ -327,7 +327,7 @@ export default function RecordsSection(props: Props) {
             <Label>{t('rc.weekday')}</Label>
             <div className="flex gap-1">
               {wdays.map((w, i) => (
-                <button key={w} type="button" onClick={() => setWeekdays((v) => (v.includes(i) ? v.filter((x) => x !== i) : [...v, i]))}
+                <button key={w} type="button" aria-pressed={weekdays.includes(i)} onClick={() => setWeekdays((v) => (v.includes(i) ? v.filter((x) => x !== i) : [...v, i]))}
                   className={`h-8 flex-1 cursor-pointer rounded-full text-sm ${weekdays.includes(i) ? 'bg-foreground font-semibold text-background' : 'border border-d-border text-d-text2'}`}>{w}</button>
               ))}
             </div>
@@ -336,9 +336,9 @@ export default function RecordsSection(props: Props) {
             {METRICS.map((m) => (
               <div key={m.key} className="flex items-center gap-2">
                 <Label className="w-14 shrink-0">{t(m.label)}</Label>
-                <input type="number" min={0} value={metric[m.key][0]} onChange={(e) => setMetric((v) => ({ ...v, [m.key]: [e.target.value, v[m.key][1]] }))} placeholder={t('rc.min')} className={numCls} />
+                <input type="number" min={0} value={metric[m.key][0]} onChange={(e) => setMetric((v) => ({ ...v, [m.key]: [e.target.value, v[m.key][1]] }))} aria-label={`${t(m.label)} ${t('rc.min')}`} placeholder={t('rc.min')} className={numCls} />
                 <span className="text-d-text3">〜</span>
-                <input type="number" min={0} value={metric[m.key][1]} onChange={(e) => setMetric((v) => ({ ...v, [m.key]: [v[m.key][0], e.target.value] }))} placeholder={t('rc.max')} className={numCls} />
+                <input type="number" min={0} value={metric[m.key][1]} onChange={(e) => setMetric((v) => ({ ...v, [m.key]: [v[m.key][0], e.target.value] }))} aria-label={`${t(m.label)} ${t('rc.max')}`} placeholder={t('rc.max')} className={numCls} />
               </div>
             ))}
           </div>
@@ -347,7 +347,7 @@ export default function RecordsSection(props: Props) {
               <Label>{t(f.label)}</Label>
               <div className="flex gap-0.5 rounded-full border border-d-border p-0.5">
                 {(['any', 'yes', 'no'] as Tri[]).map((tv) => (
-                  <button key={tv} type="button" onClick={() => setFlags((v) => ({ ...v, [f.key]: tv }))}
+                  <button key={tv} type="button" aria-pressed={flags[f.key] === tv} onClick={() => setFlags((v) => ({ ...v, [f.key]: tv }))}
                     className={`relative h-6 cursor-pointer rounded-full px-2.5 text-xs transition-colors ${flags[f.key] === tv ? 'font-semibold text-background' : 'text-d-text2'}`}>
                     {flags[f.key] === tv && <motion.span layoutId={`tri-${f.key}`} className="absolute inset-0 rounded-full bg-foreground" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
                     <span className="relative">{t(TRI_LABEL[tv])}</span>
@@ -379,7 +379,7 @@ export default function RecordsSection(props: Props) {
 
       <div id="records-container">
         {view === 'list' ? (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <Table>
               <TableHeader>
                 <TableRow className="">

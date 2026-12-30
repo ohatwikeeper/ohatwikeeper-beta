@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { confirmDialog } from '@/lib/confirm'
 import AppEmpty from '@/components/dashboard-ui/AppEmpty'
+import LoadFailed from '@/components/dashboard-ui/LoadFailed'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -53,10 +54,19 @@ export default function FolderPage() {
 
   useEffect(() => { document.title = t('fd.doc') }, [])
 
+  // 一覧を取得できなかったときは「フォルダなし」にせず、失敗の表示と再読み込みを出す
+  const [loadError, setLoadError] = useState<unknown>(null)
   const loadFolders = useCallback(async () => {
-    const r = await api('folder_list')
-    setFolders(r.folders || [])
-    return (r.folders || []) as Folder[]
+    try {
+      const r = await api('folder_list')
+      if (!Array.isArray(r?.folders)) throw new Error(typeof r?.error === 'string' ? r.error : '')
+      setFolders(r.folders)
+      setLoadError(null)
+      return r.folders as Folder[]
+    } catch (e) {
+      setLoadError(e ?? true)
+      throw e
+    }
   }, [api])
 
   const loadRecords = useCallback(async (f: Folder) => {
@@ -67,7 +77,7 @@ export default function FolderPage() {
   useEffect(() => {
     if (!ready) return
     if (!logged_in) { window.location.href = '/login?r=folder'; return }
-    loadFolders()
+    loadFolders().catch(() => {})
     fetch(`/app-api/moreget?action=load_all_records`, { credentials: 'include' })
       .then(r => r.json()).then(d => setAll(d.data || [])).catch(() => {})
   }, [ready, logged_in, public_uuid, loadFolders])
@@ -126,7 +136,8 @@ export default function FolderPage() {
               <span className="text-xs font-bold text-d-text2">{t('fd.list')}</span>
               <Button variant="default" size="sm" onClick={() => { setForm({ name: '', description: '' }); setMsg(''); setModal('create') }} >{t('fd.new')}</Button>
             </div>
-            {folders.length === 0 && <div className="text-xs text-d-text2 p-2">{t('fd.none')}</div>}
+            {loadError ? <LoadFailed error={loadError === true ? undefined : loadError} onRetry={loadFolders} className="py-6" />
+              : folders.length === 0 && <div className="text-xs text-d-text2 p-2">{t('fd.none')}</div>}
             {folders.map(f => (
               <button key={f.id} onClick={() => pick(f)} className={`w-full text-left px-3 py-2 rounded-lg text-sm flex justify-between gap-2 cursor-pointer ${cur?.id === f.id ? 'bg-d-light text-d-text font-semibold' : ' text-d-text'}`}>
                 <span className="truncate">📁 {f.name}</span><span className="text-xs text-d-text2">{f.record_count}</span>
@@ -165,7 +176,7 @@ export default function FolderPage() {
                 ) : (
                   <>
                     <div className="flex gap-2 items-center">
-                      <Input value={filter} onChange={e => setFilter(e.target.value)} placeholder={t('fd.filter')} className="flex-1 bg-d-bg border border-d-border rounded-lg px-4 py-2 text-sm outline-none focus:border-d-text3" />
+                      <Input value={filter} onChange={e => setFilter(e.target.value)} aria-label={t('fd.filter')} placeholder={t('fd.filter')} className="flex-1 bg-d-bg border border-d-border rounded-lg px-4 py-2 text-sm outline-none focus:border-d-text3" />
                       <Button variant="default" disabled={!sel.size} onClick={addSelected} >{t('fd.addSel', { n: sel.size })}</Button>
                     </div>
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -191,8 +202,8 @@ export default function FolderPage() {
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={() => setModal(null)}>
           <div className="bg-d-med border border-d-border rounded-xl p-6 w-full max-w-md space-y-3" onClick={e => e.stopPropagation()}>
             <h3 className="font-bold">{modal === 'create' ? t('fd.mNew') : t('fd.mEdit')}</h3>
-            <Input autoFocus maxLength={100} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder={t('fd.mName')} className="w-full bg-d-bg border border-d-border rounded-lg px-3 py-2 text-sm outline-none focus:border-d-text3" />
-            <Textarea maxLength={500} rows={3} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder={t('fd.mDesc')} className="w-full bg-d-bg border border-d-border rounded-lg px-3 py-2 text-sm outline-none focus:border-d-text3" />
+            <Input autoFocus maxLength={100} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} aria-label={t('fd.mName')} placeholder={t('fd.mName')} className="w-full bg-d-bg border border-d-border rounded-lg px-3 py-2 text-sm outline-none focus:border-d-text3" />
+            <Textarea maxLength={500} rows={3} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} aria-label={t('fd.mDesc')} placeholder={t('fd.mDesc')} className="w-full bg-d-bg border border-d-border rounded-lg px-3 py-2 text-sm outline-none focus:border-d-text3" />
             {msg && <p className="text-red-400 text-xs">{msg}</p>}
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setModal(null)} className="border-d-border">{t('fd.cancel')}</Button>

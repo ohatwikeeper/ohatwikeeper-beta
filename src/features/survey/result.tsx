@@ -5,7 +5,9 @@ import AppEmpty from '@/components/dashboard-ui/AppEmpty'
 import { Globe } from 'lucide-react'
 import PageHeader from '@/components/dashboard-ui/PageHeader'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import ErrorPage from '@/components/dashboard-ui/ErrorPage'
+import { useSurveyKnown } from './known'
 
 interface Answer { world_name: string; world_url: string; message: string }
 interface Result { public_uuid: string; name: string; screen_name: string; avatar_url: string | null; created_at: string; answers: Answer[] }
@@ -14,13 +16,17 @@ export default function SurveyResultPage() {
   const { t } = useTranslation()
   const [rows, setRows] = useState<Result[] | null>(null)
   const [error, setError] = useState('')
+  const { slug } = useParams<{ slug?: string }>()
+  const known = useSurveyKnown(slug ?? 'favoriteohatwiworld')
   useEffect(() => {
-    document.title = `${t('sv.resTitle')} - おはツイKeeper`
     fetch('/app-api/survey-results')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => setRows(d.results))
       .catch(() => setError(t('sv.resFail')))
   }, [])
+  useEffect(() => { if (known) document.title = `${t('sv.resTitle')} - おはツイKeeper` }, [known])
+
+  if (known === false) return <ErrorPage />
 
   return (
     <div className="dash-scope min-h-screen bg-d-bg text-d-text">

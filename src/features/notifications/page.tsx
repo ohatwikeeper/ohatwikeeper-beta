@@ -17,6 +17,7 @@ import {
   Inbox,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/dashboard/api'
+import LoadFailed from '@/components/dashboard-ui/LoadFailed'
 
 interface Cta {
   label: string
@@ -66,14 +67,17 @@ export default function NotificationsPage() {
   const [loading, setLoading] = useState(true)
   const [filterTab, setFilterTab] = useState<'all' | 'unread' | 'read'>('all')
 
+  // 取得に失敗したときは「通知なし」にせず、失敗の表示と再読み込みを出す
+  const [failed, setFailed] = useState<unknown>(null)
   const loadNotifications = () => {
     setLoading(true)
-    apiGet<{ notifications: Notif[] }>('notifications/all')
+    return apiGet<{ notifications: Notif[] }>('notifications/all')
       .then((r) => {
         setItems(r.notifications || [])
+        setFailed(null)
       })
-      .catch(() => {
-        setItems([])
+      .catch((e) => {
+        setFailed(e ?? true)
       })
       .finally(() => {
         setLoading(false)
@@ -138,6 +142,8 @@ export default function NotificationsPage() {
 
         {loading ? (
           <PageLoader />
+        ) : failed ? (
+          <LoadFailed error={failed === true ? undefined : failed} onRetry={loadNotifications} className="py-16" />
         ) : displayedList.length === 0 ? (
           <div className="py-16 text-center">
             <Inbox className="mx-auto mb-3 size-10 text-d-text3" />

@@ -123,6 +123,7 @@ export function BulkAddModal({ open, onClose, onSubmit }: { open: boolean; onClo
       <Muted className="mb-4 mt-4">{t('rc.bulkDesc')}</Muted>
       <textarea
         id="bulk-urls"
+        aria-label={t('rc.bulkTitle')}
         value={urls}
         onChange={(e) => setUrls(e.target.value)}
         placeholder={'https://x.com/username/status/123...\nhttps://x.com/username/status/456...'}

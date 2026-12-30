@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RecordItem } from '@/lib/dashboard/types'
-import { ActivityHeatmap } from '@/components/arc/activity-heatmap/activity-heatmap'
+import { ActivityHeatmap, type ActivityHeatmapLabels } from '@/components/arc/activity-heatmap/activity-heatmap'
 import WheelPicker from '@/components/dashboard-ui/WheelPicker'
 import Tip from '@/components/dashboard-ui/Tip'
 
@@ -11,8 +11,19 @@ const key = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.ge
 /** GitHub 風のContributions(shadcn-heatmap / heatmap.chingru.com)。
  *  1年分を1行で表示し、過去の年は前後ボタンで切り替える。 */
 export default function ContributionGraph({ records }: { records: RecordItem[] }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const thisYear = new Date().getFullYear()
+  // 読み上げ用の文言。見える部分(Less / More、件数の一行)は英語の意匠のまま
+  const labels = useMemo<ActivityHeatmapLabels>(() => {
+    const day = new Intl.DateTimeFormat(i18n.language, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+    return {
+      day: (n, date) => t('hm.day', { n, date: day.format(date) }),
+      range: (from, to) => (to === null ? t('hm.orMore', { a: from }) : to === 0 ? t('hm.none') : from === to ? t('hm.count', { a: from }) : t('hm.range', { a: from, b: to })),
+      legend: (levels) => t('hm.legend', { levels }),
+      legendGroup: t('hm.group'),
+      highlight: (range) => t('hm.highlight', { range }),
+    }
+  }, [t, i18n.language])
 
   // 日別投稿数と、投稿がある最古の年
   const { daily, minYear } = useMemo(() => {
@@ -59,12 +70,13 @@ export default function ContributionGraph({ records }: { records: RecordItem[] }
   if (daily.size === 0) return null
 
   return (
-    <div ref={wrap} id="contribution-graph" className="mb-12 [--heatmap-surface:transparent] overflow-x-clip">
+    <div ref={wrap} id="contribution-graph" className="mb-12 [--heatmap-surface:var(--d-bg)] overflow-x-clip">
       <ActivityHeatmap
         days={days}
         label="Contributions"
         period={String(year)}
         unit={{ one: 'post', other: 'posts' }}
+        labels={labels}
         weekStartsOn={0}
         actions={
           <>

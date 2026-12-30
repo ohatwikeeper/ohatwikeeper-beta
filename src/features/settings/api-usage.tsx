@@ -109,7 +109,7 @@ export default function ApiUsagePage() {
 
             <h2 className="mt-8 mb-3 font-medium">{t('au.endpoints')}</h2>
             {usage.endpoints.length === 0 ? <p className="py-6 text-sm text-d-text3">{t('au.noData')}</p> : (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto overscroll-x-contain">
                 <table className="w-full text-left text-sm">
                   <thead className="text-xs text-d-text3"><tr className="border-b border-d-border">
                     <th className="py-2 font-normal">{t('au.colEp')}</th>

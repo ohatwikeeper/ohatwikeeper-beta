@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ScrollText } from 'lucide-react'
 import PageHeader from '@/components/dashboard-ui/PageHeader'
+import ErrorPage from '@/components/dashboard-ui/ErrorPage'
+import { PageLoader } from '@/components/ui/page-loader'
 
 interface PatchChange {
   type: 'new' | 'update' | 'fix' | 'performance' | 'security' | 'note'
@@ -108,9 +110,11 @@ export default function PatchNotesPage() {
   const { t: tr } = useTranslation()
   const { version: routeVersion } = useParams<{ version?: string }>()
   const [notes, setNotes] = useState<PatchNote[]>(DEFAULT_NOTES)
+  // 版を指定した URL で、その版が一覧に無いと分かるのは取得が終わってから
+  const [settled, setSettled] = useState(false)
   // 管理画面で登録したパッチノートを優先。取得失敗・0件なら静的データのまま
   useEffect(() => {
-    fetch('/app-api/patchnotes').then((r) => r.json()).then((d) => { if (Array.isArray(d.notes) && d.notes.length) setNotes(d.notes) }).catch(() => {})
+    fetch('/app-api/patchnotes').then((r) => r.json()).then((d) => { if (Array.isArray(d.notes) && d.notes.length) setNotes(d.notes) }).catch(() => {}).finally(() => setSettled(true))
   }, [])
 
   // v接頭辞の有無に関わらず一致判定
@@ -123,13 +127,18 @@ export default function PatchNotesPage() {
   const prevNote = singleIndex > 0 ? notes[singleIndex - 1] : null
   const nextNote = singleIndex >= 0 && singleIndex < notes.length - 1 ? notes[singleIndex + 1] : null
 
+  const missing = !!cleanRouteVersion && !singleNote
   useEffect(() => {
+    if (missing) return
     if (singleNote) {
       document.title = `${tr('lp.pnDetail', { v: singleNote.version })} - おはツイKeeper`
     } else {
       document.title = `${tr('lp.pnTitle')} - おはツイKeeper`
     }
-  }, [singleNote, tr])
+  }, [singleNote, tr, missing])
+
+  // 一覧に無い版は、一覧で代用せず 404 にする
+  if (missing) return settled ? <ErrorPage /> : <PageLoader />
 
   return (
     <div className="dash-scope min-h-screen bg-d-bg text-d-text py-12 px-4 sm:px-6">

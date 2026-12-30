@@ -943,6 +943,7 @@ img { display: block; max-width: 100%; }
 
 .hm-scroll {
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     overflow-y: hidden;
     margin-top: 1.5rem;
     padding-bottom: 4px;
@@ -1720,7 +1721,7 @@ img { display: block; max-width: 100%; }
     font-size: .82rem;
 }
 .cli-install-prompt { color: #fb923c; font-weight: 700; }
-.cli-install code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; color: var(--text); scrollbar-width: none; }
+.cli-install code { flex: 1; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; white-space: nowrap; color: var(--text); scrollbar-width: none; }
 .cli-install button {
     flex-shrink: 0;
     width: 34px;
@@ -1754,6 +1755,7 @@ img { display: block; max-width: 100%; }
     color: #e4e4e7;
     white-space: pre;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
 }
 .cli-term-body b { font-weight: 700; }
 .cli-term-body .t-dim { color: #71717a; }
@@ -2129,13 +2131,56 @@ article:focus, article:focus-visible, [tabindex="-1"]:focus, [tabindex="-1"]:foc
   box-shadow: none !important;
 }
 
-/* サイト全体: キーボードフォーカスでも色付きのリング/枠/アウトラインは出さない(枠色は currentColor の薄い灰色にする) */
+/* フォーカスの枠。部品ごとの色付きのリング(shadcn の ring)は出さず、サイト共通の枠に一本化する */
 *:focus-visible {
-  outline: none !important;
   --tw-ring-shadow: 0 0 #0000 !important;
   --tw-ring-offset-shadow: 0 0 #0000 !important;
   --ring: color-mix(in oklab, currentColor 30%, transparent) !important;
 }
+/* 枠を出すのは、キーボードで移動しているあいだだけ(html[data-modality] は lib/modality.ts が付ける)。マウスとタッチでは出さない。
+   プログラムが当てるフォーカス(tabindex="-1" のダイアログやメニューの項目)は、それぞれの選択表示に任せる */
+:where(:focus-visible) { outline-offset: 2px; }
+html:not([data-modality="keyboard"]) :focus-visible { outline: none !important; }
+html[data-modality="keyboard"] :focus-visible:not([tabindex="-1"]) { outline: 2px solid var(--focus-ring) !important; }
+/* 外側の枠がはみ出しを切る親に切られる部品(lib/modality.ts が data-focus-inset を付ける)と、文字を打つ欄は、内側に出す */
+html[data-modality="keyboard"] :is([data-focus-inset], input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select):focus-visible { outline-offset: -2px; }
+/* スクロールする領域そのもの(矢印キーで送るための停止位置)は面が大きいので、細い線にとどめる */
+html[data-modality="keyboard"] [data-scroll-viewport]:focus-visible { outline-width: 1px !important; outline-offset: -1px; }
+
+/* スマホ幅のサイドメニュー(app/layouts/SideDrawer.tsx)。左から引き出し、指で左へ払うと付いてくる。
+   緩急は PC 幅の開閉と同じ曲線。閉じるときは短くし、払った勢いが強いほどさらに短くする */
+.side-drawer {
+  position: fixed; inset-block: 0; left: 0; width: min(22.5rem, calc(100vw - 3rem));
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  background: var(--d-bg); border-right: 1px solid var(--d-border); box-shadow: 16px 0 48px rgb(0 0 0 / .28);
+  transform: translateX(min(0px, var(--drawer-swipe-movement-x, 0px)));
+  transition: transform 460ms cubic-bezier(.32, .72, 0, 1);
+  outline: none;
+}
+.side-drawer[data-starting-style], .side-drawer[data-ending-style] { transform: translateX(-100%); box-shadow: none; }
+.side-drawer[data-ending-style] { transition-duration: calc(var(--drawer-swipe-strength, 1) * 300ms); }
+.side-drawer[data-swiping] { transition-duration: 0ms; }
+.side-drawer-backdrop {
+  position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / .55);
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity 320ms cubic-bezier(.32, .72, 0, 1);
+}
+.dash-light .side-drawer-backdrop { background: rgb(20 20 22 / .32); }
+.side-drawer-backdrop[data-starting-style], .side-drawer-backdrop[data-ending-style] { opacity: 0; }
+.side-drawer-backdrop[data-swiping] { transition-duration: 0ms; }
+@media (prefers-reduced-motion: reduce) { .side-drawer, .side-drawer-backdrop { transition-duration: 0ms !important; } }
+
+/* ボタンの行の高さは整数 px に決める。大きさを text-[15px] のように直接指定したボタンは行の高さを持たず、.dash-scope の line-height: normal を継ぐ。
+   欧文と日本語の書体が混じる行では、それで文字が 1px ほど下に寄る。utilities より下の層に置くので、text-sm や leading-* を付けたボタンはその指定が勝つ */
+@layer components { [data-slot="button"] { line-height: 1.25rem; } }
+
+/* 上のバーの下線。border で引くと中身の高さが 1px 減り、中央に置いた部品が 0.5px ずれるので、高さを取らない影で引く */
+.bar-rule { box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--d-border) 60%, transparent); }
+
+/* 右下の丸いボタン(widgets/ActionWidget.tsx)の大きさと端からの距離。
+   スマホ幅では、最後まで送っても本文の末尾がボタンの下に残らないよう、.fab-clear を付けた枠の下に同じだけ余白を取る */
+:root { --fab-size: 54px; --fab-inset: 1.5rem; }
+@media (max-width: 1023.98px) { .fab-clear { padding-bottom: calc(var(--fab-inset) + var(--fab-size) + 1rem); } }
 
 /* /admin-new: 入場アニメーション(--i で段階表示)。transform/opacity/blur のみ */
 @keyframes an-rise { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }

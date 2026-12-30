@@ -43,14 +43,22 @@ export function useDashboard() {
   return { data, error, reload }
 }
 
+/** 記録の一覧。取得に失敗したときは「0件」にせず error に入れる(records は直前に取れた内容のまま、初回なら null) */
 export function useRecords() {
   const [records, setRecords] = useState<RecordItem[] | null>(null)
+  const [error, setError] = useState<ApiError | null>(null)
   const reload = useCallback(async () => {
-    const d = await apiGet<{ records: RecordItem[] }>('records?all=1&sort=date&order=desc')
-    setRecords(Array.isArray(d?.records) ? d.records : [])
+    try {
+      const d = await apiGet<{ records: RecordItem[] }>('records?all=1&sort=date&order=desc')
+      setRecords(Array.isArray(d?.records) ? d.records : [])
+      setError(null)
+    } catch (e) {
+      setError(e instanceof ApiError ? e : new ApiError('', 0, 'network'))
+      throw e
+    }
   }, [])
-  useEffect(() => { reload().catch(() => setRecords([])) }, [reload])
-  return { records, reload }
+  useEffect(() => { reload().catch(() => {}) }, [reload])
+  return { records, error, reload }
 }
 
 /** 一定時間だけ true になる(コピー完了表示など) */

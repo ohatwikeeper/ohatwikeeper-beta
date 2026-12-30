@@ -7,6 +7,7 @@ import { CATEGORY_ORDER, DOC_PAGES, pagesOf } from './docs'
 import PageHeader from '@/components/dashboard-ui/PageHeader'
 import { useSetCrumbs } from '@/app/layouts/crumbStore'
 import { ChevronRight } from 'lucide-react'
+import ErrorPage from '@/components/dashboard-ui/ErrorPage'
 
 const BASE = '/howtouse'
 const href = (sec: string, sub?: string) => (sub ? `${BASE}/${sec}/${sub}` : `${BASE}/${sec}`)
@@ -18,6 +19,8 @@ export default function HowToUsePage() {
   const section = DOC_SECTIONS.find((s) => s.id === secId)
   const pages = section ? pagesOf(section.id) : []
   const page = section && sub ? pages.find((p) => p.slug === sub) : undefined
+  // 章やページの名前が一覧に無い URL は、目次で代用せず 404 にする
+  const missing = (!!secId && !section) || (!!sub && !page)
   const idx = page ? DOC_PAGES.indexOf(page) : -1
   const prev = idx > 0 ? DOC_PAGES[idx - 1] : null
   const next = idx >= 0 && idx < DOC_PAGES.length - 1 ? DOC_PAGES[idx + 1] : null
@@ -33,10 +36,13 @@ export default function HowToUsePage() {
     ...(page ? [{ label: page.title }] : []),
   ], `${secId}/${sub}`)
   useEffect(() => {
+    if (missing) return
     document.title = section ? `${title} - ${tr('lp.guide')} - おはツイKeeper` : `${tr('lp.guide')} - おはツイKeeper`
     document.querySelector('main')?.scrollTo({ top: 0, behavior: 'instant' })
     setTocOpen(false)
-  }, [title, section, secId, sub, tr])
+  }, [title, section, secId, sub, tr, missing])
+
+  if (missing) return <ErrorPage />
 
   const tree = (
     <nav aria-label={tr('lp.guideToc')} className="space-y-5">

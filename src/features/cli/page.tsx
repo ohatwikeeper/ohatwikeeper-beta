@@ -55,7 +55,7 @@ export default function CLIPage() {
               <div>
                 <div className="text-xs font-bold text-d-text mb-2">{tr('cl.global')}</div>
                 <div className="flex items-center justify-between bg-d-med/80 border border-d-border rounded-xl p-4 font-mono text-sm">
-                  <span className="text-d-text select-all overflow-x-auto">{installNpm}</span>
+                  <span className="text-d-text select-all overflow-x-auto overscroll-x-contain">{installNpm}</span>
                   <button
                     onClick={() => copy(installNpm, 0)}
                     className="ml-3 px-3 py-1.5 rounded-lg bg-d-card border border-d-border text-d-text hover:border-d-text3 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
@@ -69,7 +69,7 @@ export default function CLIPage() {
               <div>
                 <div className="text-xs font-bold text-d-text mb-2">{tr('cl.npx')}</div>
                 <div className="flex items-center justify-between bg-d-med/80 border border-d-border rounded-xl p-4 font-mono text-sm">
-                  <span className="text-d-text2 select-all overflow-x-auto">{runNpx}</span>
+                  <span className="text-d-text2 select-all overflow-x-auto overscroll-x-contain">{runNpx}</span>
                   <button
                     onClick={() => copy(runNpx, 99)}
                     className="ml-3 px-3 py-1.5 rounded-lg bg-d-card border border-d-border text-d-text hover:border-d-text3 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
@@ -89,7 +89,7 @@ export default function CLIPage() {
           {activeTab === 'sh' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between bg-d-med/80 border border-d-border rounded-xl p-4 font-mono text-sm">
-                <span className="text-d-text select-all overflow-x-auto">{installSh}</span>
+                <span className="text-d-text select-all overflow-x-auto overscroll-x-contain">{installSh}</span>
                 <button
                   onClick={() => copy(installSh, 1)}
                   className="ml-3 px-3 py-1.5 rounded-lg bg-d-card border border-d-border text-d-text hover:border-d-text3 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
@@ -107,7 +107,7 @@ export default function CLIPage() {
           {activeTab === 'go' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between bg-d-med/80 border border-d-border rounded-xl p-4 font-mono text-sm">
-                <span className="text-d-text select-all overflow-x-auto">{installGo}</span>
+                <span className="text-d-text select-all overflow-x-auto overscroll-x-contain">{installGo}</span>
                 <button
                   onClick={() => copy(installGo, 2)}
                   className="ml-3 px-3 py-1.5 rounded-lg bg-d-card border border-d-border text-d-text hover:border-d-text3 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors"
@@ -203,7 +203,7 @@ export default function CLIPage() {
             {rich(tr, 'cl.curlDesc', { c: <code className="text-d-text font-mono">curl</code> })}
           </p>
 
-          <div className="bg-d-med/80 border border-d-border rounded-xl p-4 font-mono text-xs text-d-text2 space-y-2 overflow-x-auto">
+          <div className="bg-d-med/80 border border-d-border rounded-xl p-4 font-mono text-xs text-d-text2 space-y-2 overflow-x-auto overscroll-x-contain">
             <div><span className="text-d-text3">$</span> curl https://&lt;uuid&gt;.ohax.pw <span className="text-d-text3">{tr('cl.uProfile')}</span></div>
             <div><span className="text-d-text3">$</span> curl https://&lt;uuid&gt;.ohax.pw/graph <span className="text-d-text3">{tr('cl.uGraph')}</span></div>
             <div><span className="text-d-text3">$</span> curl https://&lt;uuid&gt;.ohax.pw/grass <span className="text-d-text3">{tr('cl.uGrass')}</span></div>
@@ -218,7 +218,7 @@ export default function CLIPage() {
             {tr('cl.cmds')}
           </h2>
           
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <Table className="w-full text-left text-xs text-d-text2 border-collapse">
               <TableHeader>
                 <TableRow className="border-b border-d-border text-d-text font-semibold">

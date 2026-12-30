@@ -207,8 +207,7 @@ export default function SettingsPage() {
               { id: 'security', label: t('sec.tab'), icon: ShieldCheck },
             ].map(({ id, label, icon: Icon }) => (
               <TabsTrigger key={id} value={id}>
-                <Icon className="mr-1.5 inline h-4 w-4" />
-                {label}
+                <span className="flex items-center gap-1.5"><Icon className="size-4 shrink-0" />{label}</span>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -558,7 +557,7 @@ function NotifyTab({
               <label className="block text-xs font-bold text-d-text2 uppercase tracking-wider mb-2">
                 {t('st.remindTimes')}
               </label>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-2">
                 {notify.reminder_times.map((rt, idx) => (
                   <div key={idx} className="flex items-center gap-1.5">
                     <SimpleSelect
@@ -569,7 +568,8 @@ function NotifyTab({
                         setNotify((p) => ({ ...p, reminder_times: copy }))
                       }}
                       options={[{ value: '', label: t('st.unset') }, ...Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: `${h}` }))]}
-                      className="min-w-24"
+                      className="min-w-24 max-sm:w-auto max-sm:flex-1"
+                      label={`${t('st.remindTimes')} ${idx + 1}`}
                     />
                     <span className="text-xs text-d-text3">{t('st.hourUnit')}</span>
                   </div>
@@ -742,6 +742,7 @@ function WebhooksTab({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <Input
                 type="text"
+                aria-label={t('st.whNamePh')}
                 placeholder={t('st.whNamePh')}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -750,6 +751,7 @@ function WebhooksTab({
 
               <Input
                 type="url"
+                aria-label="Webhook URL"
                 placeholder="https://discord.com/api/webhooks/..."
                 value={form.url}
                 onChange={(e) => setForm({ ...form, url: e.target.value })}
@@ -987,10 +989,11 @@ function WidgetsTab({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-d-text3 uppercase mb-1">
+                    <label htmlFor={`origins-${w.id}`} className="block text-[11px] font-bold text-d-text3 uppercase mb-1">
                       {t('st.origins')}
                     </label>
                     <Textarea
+                      id={`origins-${w.id}`}
                       rows={2}
                       value={origins[w.id] ?? w.allowed_origins.join('\n')}
                       onChange={(e) => setOrigins({ ...origins, [w.id]: e.target.value })}

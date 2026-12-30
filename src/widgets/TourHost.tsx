@@ -5,7 +5,7 @@ import { motion } from 'motion/react'
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { sanitize } from '@/lib/dashboard/format'
-import { TOUR_STEPS, completeTour } from '@/lib/dashboard/tour'
+import { TOUR_STEPS, completeTour, tourTarget } from '@/lib/dashboard/tour'
 
 type Rect = { top: number; left: number; width: number; height: number }
 const M = 16
@@ -40,14 +40,14 @@ export function TourHost() {
         document.body.appendChild(a)
       }
       setIdx(0)
-      setSteps(TOUR_STEPS.filter((s) => document.querySelector(s.element)))
+      setSteps(TOUR_STEPS.filter((s) => tourTarget(s)))
     }
     window.addEventListener('ohatwi:tour', start)
     return () => window.removeEventListener('ohatwi:tour', start)
   }, [])
 
   const measure = useCallback(() => {
-    const t = steps[idx] && document.querySelector<HTMLElement>(steps[idx].element)
+    const t = tourTarget(steps[idx])
     if (!t) return
     const r = t.getBoundingClientRect()
     setRect({ top: r.top, left: r.left, width: r.width, height: r.height })
@@ -56,12 +56,14 @@ export function TourHost() {
   // ステップ移動: 折りたたみを開く → 必要なら即時スクロール → 最終位置を1回だけ計測
   useLayoutEffect(() => {
     if (!active) return
-    const t = document.querySelector<HTMLElement>(steps[idx].element)
+    const t = tourTarget(steps[idx])
     if (!t) return
     const trig = t.querySelector<HTMLElement>('[data-slot=accordion-trigger], button[aria-expanded]')
     const opened = !!(trig && trig.offsetParent && trig.getAttribute('aria-expanded') === 'false')
     if (opened) trig!.click()
     const go = () => {
+      // 代わりの要素(上のバーのボタン)は常に画面内に固定されているので、スクロールで追わない
+      if (!document.querySelector(steps[idx].element)) { measure(); return }
       const r = t.getBoundingClientRect()
       const narrow = window.innerWidth < 640
       if (narrow && steps[idx].element !== '#tour-center' && (r.top < 60 || r.top > window.innerHeight * 0.4)) {

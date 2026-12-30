@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useId } from 'react'
 import { toast } from '@/lib/toast'
 
 type FeedbackType = 'bug' | 'feature' | 'other'
@@ -12,8 +12,12 @@ interface SessionData {
   csrf_token: string
 }
 
+/** 読み上げ用の名前から、先頭の絵文字と空白を外す */
+const plain = (s: string) => s.replace(/^[^\p{L}\p{N}]+/u, '')
+
 export default function ActionWidget() {
   const { t } = useTranslation()
+  const fid = useId()
   const [dialOpen, setDialOpen]   = useState(false)
   const [modal, setModal]         = useState<ModalState>(null)
   const [session, setSession]     = useState<SessionData>({ logged_in: false, x_username: null, csrf_token: '' })
@@ -52,6 +56,21 @@ export default function ActionWidget() {
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [])
+
+  // 開いたらフォーカスを中へ入れ、閉じたら開いたボタンへ戻す。入力欄へは入れない(スマホでキーボードが勝手に出るため)
+  const fabRef = useRef<HTMLButtonElement>(null)
+  const fbRef = useRef<HTMLDivElement>(null)
+  const suRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!modal) return
+    const box = (modal === 'fb' ? fbRef : suRef).current
+    const id = requestAnimationFrame(() => box?.focus({ preventScroll: true }))
+    return () => {
+      cancelAnimationFrame(id)
+      const cur = document.activeElement
+      if (box && (cur === document.body || box.contains(cur))) fabRef.current?.focus({ preventScroll: true })
+    }
+  }, [modal])
 
   function closeAll() { setDialOpen(false); setModal(null) }
   function openModal(m: ModalState) { setDialOpen(false); setModal(m) }
@@ -148,13 +167,13 @@ export default function ActionWidget() {
         /* ── Speed-dial FAB ── */
         .aw-container {
           /* 閉じている間は、ページのダイアログ(z-index 50)より下に置く。開いている間だけ自分の背景(899)より上へ */
-          position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 45; transition: z-index 0s linear 0.22s;
+          position: fixed; bottom: var(--fab-inset); right: var(--fab-inset); z-index: 45; transition: z-index 0s linear 0.22s;
           display: flex; flex-direction: column; align-items: flex-end; gap: 0.55rem;
           pointer-events: none; /* 隠れているサブボタンの領域が背後のUI(ページ送り等)のクリックを塞がないように */
         }
         .aw-container.open { z-index: 900; transition: z-index 0s; }
         .aw-fab { pointer-events: auto;
-          width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer;
+          width: var(--fab-size); height: var(--fab-size); border-radius: 50%; border: none; cursor: pointer;
           background: linear-gradient(135deg, #6366f1 0%, #38bdf8 100%);
           color: #fff; display: flex; align-items: center; justify-content: center;
           box-shadow: 0 4px 20px rgba(99,102,241,0.45); transition: transform 0.2s cubic-bezier(0.34,1.3,0.64,1), box-shadow 0.2s;
@@ -200,7 +219,7 @@ export default function ActionWidget() {
           transform: translateY(12px) scale(0.97); opacity: 0; visibility: hidden;
           transition: all 0.25s cubic-bezier(0.22,1,0.36,1);
         }
-        .aw-modal.open { transform: translateY(0) scale(1); opacity: 1; visibility: visible; }
+        .aw-modal.open { transform: translateY(0) scale(1); opacity: 1; visibility: visible; transition: all 0.25s cubic-bezier(0.22,1,0.36,1), visibility 0s; }
 
         .aw-mhd {
           padding: 1.1rem 1.35rem 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -342,7 +361,7 @@ export default function ActionWidget() {
 
       {/* Speed-dial FAB */}
       <div className={`aw-container${anyOpen ? ' open' : ''}`}>
-        <button className={`aw-fab${modal === 'fb' ? ' open' : ''}`} onClick={() => (modal === 'fb' ? closeAll() : openModal('fb'))} type="button" aria-label={t('aw.feedback')}>
+        <button ref={fabRef} className={`aw-fab${modal === 'fb' ? ' open' : ''}`} aria-expanded={modal === 'fb'} onClick={() => (modal === 'fb' ? closeAll() : openModal('fb'))} type="button" aria-label={t('aw.feedback')}>
           <svg className="aw-fab-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
             <line x1="5" y1="12" x2="19" y2="12"/>
             <line x1="12" y1="5" x2="12" y2="19"/>
@@ -354,7 +373,7 @@ export default function ActionWidget() {
       <div className={`aw-backdrop${anyOpen ? ' open' : ''}`} onClick={closeAll} />
 
       {/* ── Feedback modal ── */}
-      <div className={`aw-modal${modal === 'fb' ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={t('aw.fbTitle')}>
+      <div ref={fbRef} tabIndex={-1} className={`aw-modal${modal === 'fb' ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={plain(t('aw.fbTitle'))}>
         <div className="aw-mhd">
           <h3>{t('aw.fbTitle')}</h3>
           <button className="aw-mclose" onClick={closeAll} aria-label={t('aw.close')}>
@@ -378,11 +397,11 @@ export default function ActionWidget() {
                 </button>
               ))}
             </div>
-            <textarea className="fb-textarea" placeholder={fbPlaceholders[fbType]} maxLength={1000}
+            <textarea className="fb-textarea" aria-label={t('aw.feedback')} placeholder={fbPlaceholders[fbType]} maxLength={1000}
               value={fbContent} onChange={e => setFbContent(e.target.value)} />
             <div className="fb-counter">{fbContent.length}/1000</div>
             <div className="fb-img-area">
-              <input type="file" ref={fbFileRef} accept="image/*" style={{ display: 'none' }} onChange={fbHandleImage} />
+              <input type="file" ref={fbFileRef} accept="image/*" aria-label={t('aw.attach')} tabIndex={-1} style={{ display: 'none' }} onChange={fbHandleImage} />
               {!fbImgPrev ? (
                 <button className="fb-img-btn" onClick={() => fbFileRef.current?.click()} type="button">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -412,7 +431,7 @@ export default function ActionWidget() {
       </div>
 
       {/* ── ShortURL modal ── */}
-      <div className={`aw-modal${modal === 'su' ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={t('aw.suTitle')}>
+      <div ref={suRef} tabIndex={-1} className={`aw-modal${modal === 'su' ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={plain(t('aw.suTitle'))}>
         <div className="aw-mhd">
           <h3>{t('aw.suTitle')}</h3>
           <button className="aw-mclose" onClick={closeAll} aria-label={t('aw.close')}>
@@ -430,7 +449,7 @@ export default function ActionWidget() {
           <div className="aw-mbody">
             <p style={{ fontSize: '0.8rem', color: '#34d399', marginBottom: '0.65rem' }}>{t('aw.suDone')}</p>
             <div className="su-result-row">
-              <input className="su-result-inp" type="text" value={suResult.short_url} readOnly onClick={e => (e.target as HTMLInputElement).select()} />
+              <input className="su-result-inp" type="text" aria-label={plain(t('aw.suTitle'))} value={suResult.short_url} readOnly onClick={e => (e.target as HTMLInputElement).select()} />
               <button className="su-copy-btn" onClick={suCopy} type="button">
                 {suCopied ? t('aw.copied') : t('cp.copy')}
               </button>
@@ -447,19 +466,19 @@ export default function ActionWidget() {
               <button className={`su-tab${suMode === 'custom' ? ' act' : ''}`} onClick={() => setSuMode('custom')} type="button">{t('aw.tabCustom')}</button>
             </div>
             {suMode === 'custom' && (
-              <input type="url" className="aw-input" placeholder="https://..." value={suUrl} onChange={e => setSuUrl(e.target.value)} />
+              <input type="url" className="aw-input" aria-label={plain(t('aw.tabCustom'))} placeholder="https://..." value={suUrl} onChange={e => setSuUrl(e.target.value)} />
             )}
             <details className="su-adv">
               <summary>{t('aw.adv')}</summary>
               <div className="su-adv-bd">
-                <label className="aw-lbl">{t('aw.lblTitle')}</label>
-                <input type="text" className="aw-input" maxLength={255} placeholder={t('aw.phMemo')} value={suTitle} onChange={e => setSuTitle(e.target.value)} />
-                <label className="aw-lbl">{t('aw.lblExpiry')}</label>
-                <input type="datetime-local" className="aw-input" value={suExpiry} onChange={e => setSuExpiry(e.target.value)} />
-                <label className="aw-lbl">{t('aw.lblMax')}</label>
-                <input type="number" className="aw-input" min="1" max="1000000" placeholder={t('aw.phUnlimited')} value={suMaxUses} onChange={e => setSuMaxUses(e.target.value)} />
-                <label className="aw-lbl">{t('aw.lblSlug')}</label>
-                <input type="text" className="aw-input" maxLength={20} placeholder={t('aw.phSlug')} value={suSlug} onChange={e => setSuSlug(e.target.value)} />
+                <label className="aw-lbl" htmlFor={`${fid}-title`}>{t('aw.lblTitle')}</label>
+                <input id={`${fid}-title`} type="text" className="aw-input" maxLength={255} placeholder={t('aw.phMemo')} value={suTitle} onChange={e => setSuTitle(e.target.value)} />
+                <label className="aw-lbl" htmlFor={`${fid}-expiry`}>{t('aw.lblExpiry')}</label>
+                <input id={`${fid}-expiry`} type="datetime-local" className="aw-input" value={suExpiry} onChange={e => setSuExpiry(e.target.value)} />
+                <label className="aw-lbl" htmlFor={`${fid}-max`}>{t('aw.lblMax')}</label>
+                <input id={`${fid}-max`} type="number" className="aw-input" min="1" max="1000000" placeholder={t('aw.phUnlimited')} value={suMaxUses} onChange={e => setSuMaxUses(e.target.value)} />
+                <label className="aw-lbl" htmlFor={`${fid}-slug`}>{t('aw.lblSlug')}</label>
+                <input id={`${fid}-slug`} type="text" className="aw-input" maxLength={20} placeholder={t('aw.phSlug')} value={suSlug} onChange={e => setSuSlug(e.target.value)} />
               </div>
             </details>
             {suError && <div className="aw-err">{suError}</div>}

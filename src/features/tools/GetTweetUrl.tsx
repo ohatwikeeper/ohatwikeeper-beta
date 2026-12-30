@@ -65,8 +65,8 @@ function Upload() {
         <CardContent className="space-y-4">
           <FileDropzone accept=".js" multiple={false} maxFiles={1} label="tweet.js" description={tr('tl.drop')} onFilesChange={(fs) => setFile(fs[0] ?? null)} />
           <div className="space-y-1.5">
-            <label className="text-sm font-medium">{tr('tl.user')} <span className="text-xs font-normal text-muted-foreground">{tr('tl.userNote')}</span></label>
-            <Input placeholder={tr('tl.userPh')} value={username} onChange={(e) => setUsername(e.target.value)} />
+            <label htmlFor="tl-username" className="text-sm font-medium">{tr('tl.user')} <span className="text-xs font-normal text-muted-foreground">{tr('tl.userNote')}</span></label>
+            <Input id="tl-username" placeholder={tr('tl.userPh')} value={username} onChange={(e) => setUsername(e.target.value)} />
           </div>
           <Button className="w-full" disabled={!file || !!pr} onClick={submit}>
             {pr ? <><Spinner />{tr('tl.importing', { p: pr.processed, t: pr.total || '?' })}</> : tr('tl.upStart')}
@@ -112,8 +112,8 @@ function Search({ id }: { id: string }) {
       <Card>
         <CardContent className="space-y-3">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <Input placeholder={tr('tl.kw')} onChange={set('q')} onKeyDown={(e) => e.key === 'Enter' && apply()} />
-            <Input placeholder={tr('tl.nx')} onChange={set('nx')} onKeyDown={(e) => e.key === 'Enter' && apply()} />
+            <Input aria-label={tr('tl.kw')} placeholder={tr('tl.kw')} onChange={set('q')} onKeyDown={(e) => e.key === 'Enter' && apply()} />
+            <Input aria-label={tr('tl.nx')} placeholder={tr('tl.nx')} onChange={set('nx')} onKeyDown={(e) => e.key === 'Enter' && apply()} />
             {sel('mode', [['and', 'AND'], ['or', 'OR'], ['exact', tr('tl.exact')]])}
             {sel('s', [['newest', tr('tl.newest')], ['oldest', tr('tl.oldest')], ['likes', tr('tl.likes')], ['rts', tr('tl.rts')], ['random', tr('tl.random')]])}
             <DatePicker label={tr('sr.since')} onChange={setDate('ds')} /><DatePicker label={tr('sr.until')} onChange={setDate('de')} />

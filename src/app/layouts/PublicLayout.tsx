@@ -68,7 +68,7 @@ export default function PublicLayout() {
   return (
     <>
       <SidebarSlot>
-        <PublicProfileCard key="profile" profile={data.profile} publicUuid={publicUuid!} />
+        <PublicProfileCard key="profile" profile={data.profile} publicUuid={publicUuid!} heading={!/\/(graph|recap|folders?)(\/|$)/.test(location.pathname)} />
         <PublicMenu key="menu" publicUuid={publicUuid!} active={active} />
         <PublicShare key="share-card" profile={data.profile} shareUrl={data.share_url ?? ''} />
         <PublicCli key="cli" publicUuid={publicUuid!} />

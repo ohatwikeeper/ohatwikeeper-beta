@@ -9,6 +9,11 @@ import { isChunkError, reloadOnce } from '@/app/RouteErrorBoundary'
 import { reidentifyAnalytics } from '@/lib/session'
 import ToastHost from '@/widgets/ToastHost'
 import ConfirmHost from '@/widgets/ConfirmHost'
+import { watchModality } from '@/lib/modality'
+import { installFetchTimeout } from '@/lib/fetch-timeout'
+
+watchModality()
+installFetchTimeout()
 
 // Self-XSS 対策: 「ここに貼り付けて」と言われてコンソールに貼ると、アカウントを乗っ取られるおそれがある
 // 独自デザインの警告(配色はサイトのアクセントに合わせる)

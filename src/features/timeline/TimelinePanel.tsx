@@ -50,7 +50,7 @@ export function TimelinePanel({ item, onClose }: { item: Item | null; onClose: (
                   </dl>
                 ) : <p className="mt-4 text-sm text-d-text3">{t('tml.gone')}</p>}
                 <div className="mt-5 grid grid-cols-2 gap-3">
-                  {r && <Link to={`/details/${r.detail_id}`} className={btn}><FileText className="size-4" />{t('tml.detail')}</Link>}
+                  {r?.detail_id && <Link to={`/details/${r.detail_id}`} className={btn}><FileText className="size-4" />{t('tml.detail')}</Link>}
                   {it.url && <a href={it.url} target="_blank" rel="noopener noreferrer" className={btn}><ExternalLink className="size-4" />{t('tml.xPost')}</a>}
                   <Link to={`/${it.public_uuid}`} className={btn}><UserRound className="size-4" />{t('tml.userPage')}</Link>
                   {sid && <a href={`https://x.ohax.pw/${sid}`} target="_blank" rel="noopener noreferrer" className={btn}><Link2 className="size-4" />{t('tml.shortUrl')}</a>}

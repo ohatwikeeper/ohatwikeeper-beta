@@ -145,7 +145,7 @@ function Recent({ rows }: { rows: Visit[] }) {
     <section className="mt-10">
       <h2 className="mb-3 font-bold">{t('rs.f.recent')}</h2>
       {rows.length === 0 ? <p className="py-3 text-sm text-d-text3">{t('rl.noData')}</p> : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead><tr className="border-b border-d-border text-xs text-d-text3">{cols.map((c) => <th key={c} className="py-2 pr-4 font-medium">{c}</th>)}</tr></thead>
             <tbody className="divide-y divide-d-border/60">

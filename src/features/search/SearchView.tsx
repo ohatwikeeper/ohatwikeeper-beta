@@ -68,8 +68,10 @@ export default function SearchView() {
   }, [qs]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    document.title = data?.display_query ? tr('sr.docQ', { q: data.display_query }) : tr('sr.doc')
-  }, [data?.display_query])
+    // 結果が届く前から、検索語の入った題にする(届いてから題が変わらないように)
+    const q = data?.display_query || (sp.get('q') ?? '').trim()
+    document.title = q ? tr('sr.docQ', { q }) : tr('sr.doc')
+  }, [data?.display_query, qs]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = () => {
     const n = new URLSearchParams()
