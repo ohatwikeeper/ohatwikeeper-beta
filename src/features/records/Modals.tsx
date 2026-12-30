@@ -218,7 +218,7 @@ export type ProgressState = {
   /** 完了サマリー。指定すると結果カードを表示し、onClose で閉じる */
   /** 指定すると×ボタンを出す(リロードで中断された更新の表示用) */
   onDismiss?: () => void
-  summary?: { counts: UpdateCounts; total: number; elapsedMs: number; scraperError: boolean; onClose: () => void }
+  summary?: { counts: UpdateCounts; total: number; elapsedMs: number; scraperError: boolean; xRenamed?: boolean; onClose: () => void }
 }
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: 'ok' | 'bad' }) {
@@ -238,7 +238,7 @@ export function ProgressOverlay({ state }: { state: ProgressState | null }) {
   const pct = state.total ? Math.min(100, Math.round(((state.done ?? 0) / state.total) * 100)) : 0
   const sm = state.summary
   const counts = sm?.counts ?? state.counts
-  const hasIssue = !!sm && (sm.counts.failed > 0 || sm.scraperError)
+  const hasIssue = !!sm && (sm.counts.failed > 0 || sm.scraperError || sm.xRenamed)
   return (
     <div
       className="dash-vars fixed right-4 bottom-4 z-[1200] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-4 rounded-2xl border border-d-border bg-d-med p-4 shadow-2xl"
@@ -275,6 +275,7 @@ export function ProgressOverlay({ state }: { state: ProgressState | null }) {
       ) : null}
       {sm?.counts.failed ? <p className="text-xs leading-relaxed text-d-text2">{t('rc.pgFailHint')}</p> : null}
       {sm?.scraperError ? <p className="text-xs leading-relaxed text-red-400">{t('rc.pgScraperErr')}</p> : null}
+      {sm?.xRenamed ? <p className="text-xs leading-relaxed text-d-text2"><span className="block font-medium text-d-text">{t('dp.xRenamed')}</span>{t('dp.xRenamedDesc')}</p> : null}
     </div>
   )
 }

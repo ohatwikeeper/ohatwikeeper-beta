@@ -182,10 +182,10 @@ export default function DashboardPage() {
     try {
       setProgress({ text: i18n.t('dp.preparing') })
       // プロフィール更新は待たずに並行実行(進捗表示を遅らせない)
-      const profileUpdate = apiSend('update_profile', 'POST').catch(() => {})
+      const profileUpdate = apiSend<{ code?: string }>('update_profile', 'POST').then((r) => r.code === 'x_name_changed').catch(() => false)
       const { ids } = await apiGet<{ ids: number[] }>(`record_ids?period=${period}${range ? `&from=${range.from}&to=${range.to}` : ''}`)
       if (ids.length === 0) {
-        await profileUpdate
+        if (await profileUpdate) toast.warning(i18n.t('dp.xRenamed'), { description: i18n.t('dp.xRenamedDesc') })
         setProgress({ text: i18n.t('dp.nothing') })
         setTimeout(() => setProgress(null), 1500)
         return
@@ -234,11 +234,11 @@ export default function DashboardPage() {
           report()
         }
       }
-      await profileUpdate
+      const xRenamed = await profileUpdate
       await refreshAll()
       setProgress({
         text: i18n.t('dp.updated', { n: counts.updated }), done: ids.length, total: ids.length,
-        summary: { counts, total: ids.length, elapsedMs: Date.now() - startedAt, scraperError, onClose: () => setProgress(null) },
+        summary: { counts, total: ids.length, elapsedMs: Date.now() - startedAt, scraperError, xRenamed, onClose: () => setProgress(null) },
       })
     } catch (e) {
       setProgress({ text: i18n.t('dp.err', { m: friendlyError(e) }) })
