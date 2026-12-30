@@ -22,6 +22,9 @@ export function refreshOnboard() {
     .catch(() => set({ ready: true }))
 }
 
+/** X を外した直後に、読み直しを待たずに「X の連携が必要」へ変える */
+export const markXUnlinked = () => set({ needX: true, xUser: null, xIcon: null })
+
 export const requiredStep = (s: State): Step | null => (s.needTerms ? 'terms' : s.needX ? 'x' : s.needEmail ? 'email' : null)
 
 export function useOnboard(enabled: boolean) {

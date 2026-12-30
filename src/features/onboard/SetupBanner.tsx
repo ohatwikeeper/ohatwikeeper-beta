@@ -10,7 +10,7 @@ export default function SetupBanner() {
   const o = useOnboard(false)
   const { pathname, search } = useLocation()
   const must = requiredStep(o)
-  if (!s.logged_in || !o.ready || !(must || o.active) || /^\/(onboard|admin)(\/|$)/.test(pathname)) return null
+  if (!s.logged_in || !o.ready || !(must || o.active) || [pathname, window.location.pathname].some((p) => /^\/(onboard|admin)(\/|$)/.test(p))) return null // URL が先に変わり、画面の読み込みを待っているあいだも出さない
   return (
     <div className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-d-border px-4 py-2.5 text-sm text-d-text2">
       <span>{t('ob5.banner')}</span>

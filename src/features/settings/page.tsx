@@ -18,6 +18,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { friendlyError, csrfHeaders, getCsrfToken } from '@/lib/dashboard/api'
 import { motion, AnimatePresence } from 'motion/react'
 import { toast } from '@/lib/toast'
+import { markXUnlinked } from '@/lib/onboard'
 import {
   Settings as SettingsIcon,
   Globe,
@@ -259,6 +260,18 @@ function AccountTab({
   const [bm, setBm] = useState(String(u.birth_month ?? ''))
   const [bd, setBd] = useState(String(u.birth_day ?? ''))
   const [xAsk, setXAsk] = useState(false) // X の解除を確認しているあいだ
+  const nav = useNavigate()
+  // X を外すと、連携し直すまで設定は開けない。読み直さずに、X を連携する画面へ移す(連携し直すと設定へ戻る)
+  const unlinkX = async () => {
+    try {
+      await apiCall('/unlink', 'POST', { provider: 'x' })
+      toast.success(t('st.unlinkedX'))
+      nav('/onboard/x?r=/settings')
+      markXUnlinked()
+    } catch (e) {
+      toast.error(friendlyError(e, t('st.opFail')))
+    }
+  }
 
   return (
     <motion.div
@@ -343,7 +356,7 @@ function AccountTab({
               </div>
 
               {u.x_id ? (
-                <DisconnectButton onAskChange={setXAsk} holdMs={8000} onConfirm={() => runAction(() => apiCall('/unlink', 'POST', { provider: 'x' }), t('st.unlinkedX'))} />
+                <DisconnectButton onAskChange={setXAsk} holdMs={8000} onConfirm={() => void unlinkX()} />
               ) : (
                 <a
                   href={CONFIG.EXTERNAL.X_LOGIN('settings')}

@@ -32,7 +32,8 @@ export function SetupLock() {
   const must = requiredStep(o)
   void s
   const locked = o.ready && !SKIP.test(pathname) && GUARDED.test(pathname) && !!(must || o.active)
-  if (!locked) return null
+  // URL はもう行き先で、画面の読み込みを待っているあいだは重ねない
+  if (!locked || SKIP.test(window.location.pathname)) return null
   // すぐ遷移せず、画面をぼかして案内を出す(ここから続きへ進める)
   return (
     <div className="dash-scope absolute inset-x-0 bottom-0 top-12 z-30 flex items-center justify-center bg-d-bg/70 p-6 backdrop-blur-md">
