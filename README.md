@@ -51,7 +51,7 @@
 - **アニメーション**: GSAP、motion
 - **i18n**: i18next + browser-languagedetector
 - **アイコン / フォント**: Phosphor、Lucide、Geist
-- **解析(任意)**: PostHog、Rybbit(環境変数が空なら無効)
+- **解析(任意)**: Rybbit(環境変数が空なら無効)
 
 ## ディレクトリ構成
 
@@ -85,7 +85,6 @@ npm run lint
 | `VITE_API_BASE` / `VITE_APP_BASE` / `VITE_PHP_ORIGIN` | バックエンドのオリジン。空なら同一オリジンの相対パス |
 | `VITE_NODE_ORIGIN` | 開発時のプロキシ先(既定 `http://localhost:8790`) |
 | `VITE_RYBBIT_SRC` / `VITE_RYBBIT_HOSTS` | Rybbit のスクリプト URL と、読み込みを許可するホスト名(カンマ区切り)。空なら無効 |
-| `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` | PostHog の設定。空なら無効 |
 
 `VITE_*` はビルド時にバンドルへ埋め込まれます。**秘密情報は設定しないでください。**
 
