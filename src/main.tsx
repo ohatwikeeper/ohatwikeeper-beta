@@ -1,7 +1,5 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import posthog from 'posthog-js'
-import { PostHogProvider } from 'posthog-js/react'
 import '@/index.css'
 import '@/i18n'
 import App from '@/app/App'
@@ -22,15 +20,6 @@ console.log('%c✋ 手を止めてください', `${box};background:linear-gradi
 console.log('%c「ここに貼り付けて」と言われたら、その人は詐欺師です。\nこの画面は開発者用で、貼ったコードはあなたのアカウントを操作できてしまいます。', `${box};background:#fff3bf;color:#5c3b00;font-size:15px;border-left:6px solid #ffd400`)
 console.log('%c🔒 おはツイKeeperの運営がコンソールへの貼り付けを求めることは一切ありません。', `${box};background:#2b0d0d;color:#ff8080;font-size:14px;border:1px solid #ff5c5c`)
 console.log('%cIf anyone tells you to paste something here, it is a scam. Do not paste.', 'color:#ff8080;font-size:12px;font-weight:bold')
-
-const posthogKey = import.meta.env.VITE_POSTHOG_KEY
-if (posthogKey) {
-  posthog.init(posthogKey, {
-    api_host: import.meta.env.VITE_POSTHOG_HOST,
-    person_profiles: 'identified_only',
-    capture_pageview: 'history_change',
-  })
-}
 
 // 動的 import の失敗(デプロイ直後の古いチャンク参照など)は新しい index を取り直して復帰する
 window.addEventListener('vite:preloadError', (e) => { e.preventDefault(); reloadOnce() })
@@ -54,12 +43,10 @@ if (RYBBIT_SRC && import.meta.env.PROD && RYBBIT_HOSTS.includes(location.hostnam
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <PostHogProvider client={posthog}>
-      <ToastHost>
-        <ConfirmHost>
-          <App />
-        </ConfirmHost>
-      </ToastHost>
-    </PostHogProvider>
+    <ToastHost>
+      <ConfirmHost>
+        <App />
+      </ConfirmHost>
+    </ToastHost>
   </StrictMode>,
 )
