@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Drawer } from '@base-ui/react/drawer'
 import { PanelLeft } from 'lucide-react'
-import NewYearLogo from '@/features/newyear/NewYearLogo'
 import { useNewYear } from '@/features/newyear/season'
 
 /**
@@ -25,7 +24,7 @@ export default function SideDrawer({ open, onOpenChange, children }: { open: boo
                 <PanelLeft className="size-4" />
               </Drawer.Close>
               <span className="h-5 w-px shrink-0 bg-d-border" />
-              <NewYearLogo><Link to="/" className="truncate text-sm font-extrabold tracking-tight !text-d-text no-underline">おはツイKeeper</Link></NewYearLogo>
+              <Link to="/" className="truncate text-sm font-extrabold tracking-tight !text-d-text no-underline">おはツイKeeper</Link>
             </div>
             <Drawer.Content className="flex flex-col gap-8 px-4 pt-5 pb-10">
               <Drawer.Title className="sr-only">{t('cn.sideMenu')}</Drawer.Title>

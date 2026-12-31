@@ -23,7 +23,7 @@ const SETTINGS_SUB: Record<string, string> = {
 // 実在しない中間パスは、リンク先をここへ寄せる
 const LINK_TO: Record<string, string> = { '/tools/get_tweeturl/search': '/tools/get_tweeturl', '/settings/webhook': '/settings' }
 
-/** 現在のパスをパンくずで表示する(全ページ共通) */
+/** 現在のパスをパンくずで表示する(全ページ共通)。幅が足りないときは、今いるページの名前が読めるよう、上の階層から先に縮める */
 export default function Breadcrumbs() {
   const { pathname } = useLocation()
   const { t, i18n } = useTranslation()
@@ -55,7 +55,7 @@ export default function Breadcrumbs() {
             {i > 0 && <ChevronRight className="size-3.5 shrink-0 text-d-text3" />}
             {last
               ? <span className="truncate font-medium text-d-text" aria-current="page">{text}</span>
-              : <Link to={to} className="truncate text-d-text2 transition-colors hover:text-d-text">{text}</Link>}
+              : <Link to={to} className="shrink-[99999] truncate text-d-text2 transition-colors hover:text-d-text">{text}</Link>}
           </Fragment>
         )
       })}
@@ -71,7 +71,7 @@ function CrumbList({ items }: { items: { label: string; to?: string }[] }) {
         <Fragment key={i}>
           {i > 0 && <ChevronRight className="size-3.5 shrink-0 text-d-text3" />}
           {c.to && i < items.length - 1
-            ? <Link to={c.to} className="truncate text-d-text2 transition-colors hover:text-d-text">{c.label}</Link>
+            ? <Link to={c.to} className="shrink-[99999] truncate text-d-text2 transition-colors hover:text-d-text">{c.label}</Link>
             : <span className={`truncate ${i === items.length - 1 ? 'font-medium text-d-text' : 'text-d-text2'}`} aria-current={i === items.length - 1 ? 'page' : undefined}>{c.label}</span>}
         </Fragment>
       ))}

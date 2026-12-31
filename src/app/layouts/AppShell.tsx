@@ -12,6 +12,7 @@ import { loginHref } from '@/components/dashboard-ui/LoginRequired'
 import { useSession } from '@/lib/session'
 import SideDrawer from './SideDrawer'
 import { useNewYear } from '@/features/newyear/season'
+import { BarSunrise } from '@/features/newyear/Sunrise'
 
 const SlotCtx = createContext<((n: ReactNode) => void) | null>(null)
 
@@ -66,6 +67,8 @@ export default function AppShell() {
   // スマホ幅ではサイドメニューを本文の前に並べず、上のバーのボタンから引き出す。ページを移ったら閉じる
   const [drawer, setDrawer] = useState(false)
   useEffect(() => { setDrawer(false) }, [pathname, wide])
+  // スマホ幅では、未ログインの訪問者のためにログインのボタンを上のバーに出す
+  const guestBar = !wide && sess.ready && !sess.logged_in
   const mainRef = useRef<HTMLDivElement>(null)
 
   // ページ移動時は右側(スマホ幅はページ全体)のスクロールを先頭に戻す
@@ -103,8 +106,10 @@ export default function AppShell() {
             </button>
             <span className="h-5 w-px shrink-0 bg-d-border" />
             <Breadcrumbs />
-            {!wide && sess.ready && !sess.logged_in && (
-              <a href={loginHref(pathname + search)} className="ml-auto inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-d-accent px-3 text-[13px] leading-5 font-bold !text-d-accent-fg transition hover:brightness-110">
+            {/* ログインのボタンが後から出て日が横へ動かないよう、狭い幅ではログインの判定を待つ */}
+            {(wide || sess.ready) && <BarSunrise tight={guestBar} />}
+            {guestBar && (
+              <a href={loginHref(pathname + search)} className={`${newYear ? 'relative' : 'ml-auto'} inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-d-accent px-3 text-[13px] leading-5 font-bold !text-d-accent-fg transition hover:brightness-110`}>
                 <LogIn className="size-4 shrink-0" />{tr('guest.login')}
               </a>
             )}
