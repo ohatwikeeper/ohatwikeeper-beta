@@ -11,6 +11,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { loginHref } from '@/components/dashboard-ui/LoginRequired'
 import { useSession } from '@/lib/session'
 import SideDrawer from './SideDrawer'
+import { useNewYear } from '@/features/newyear/season'
 
 const SlotCtx = createContext<((n: ReactNode) => void) | null>(null)
 
@@ -27,6 +28,7 @@ export default function AppShell() {
   const { t: tr } = useTranslation()
   const { pathname, hash, search } = useLocation()
   const sess = useSession()
+  const newYear = useNewYear()
   const pageKey = pageKeyOf(pathname)
   const [side, setSide] = useState<ReactNode>(null)
   // ページ移動: 前のページをブラーで消してから、新しいページをブラーで表示する
@@ -94,7 +96,7 @@ export default function AppShell() {
               </aside>
             ) : <SideDrawer open={drawer} onOpenChange={setDrawer}>{blocks}</SideDrawer>}
             <main className="relative flex min-h-0 min-w-0 flex-col">
-            <div className="flex bar-rule h-12 shrink-0 items-center gap-3 max-lg:sticky max-lg:top-0 max-lg:z-30 max-lg:-mx-8 max-lg:bg-d-bg/85 max-lg:px-8 max-lg:backdrop-blur-md max-[640px]:-mx-4 max-[640px]:px-4 lg:pr-3">
+            <div className={`flex ${newYear ? 'bar-mizuhiki' : 'bar-rule'} h-12 shrink-0 items-center gap-3 max-lg:sticky max-lg:top-0 max-lg:z-30 max-lg:-mx-8 max-lg:bg-d-bg/85 max-lg:px-8 max-lg:backdrop-blur-md max-[640px]:-mx-4 max-[640px]:px-4 lg:pr-3`}>
             <button type="button" id="side-menu-button" onClick={wide ? toggle : () => setDrawer(true)} aria-label={(wide ? open : drawer) ? tr('cn.sideClose') : tr('cn.sideOpen')} aria-expanded={wide ? open : drawer} aria-haspopup={wide ? undefined : 'dialog'}
               className="grid size-8 shrink-0 place-items-center rounded-md text-d-text2 transition-colors hover:bg-d-light hover:text-d-text max-lg:-ml-1.5">
               <PanelLeft className="size-4" />

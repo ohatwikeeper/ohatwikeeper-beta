@@ -2,6 +2,7 @@ import type React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
+import NewYearLogo from '@/features/newyear/NewYearLogo'
 
 const LEGAL: [string, string][] = [['/patchnote', 'footer.updates'], ['/policy', 'footer.policy'], ['/terms', 'footer.terms'], ['/dev', 'footer.dev']]
 
@@ -38,9 +39,11 @@ export default function SiteFooter() {
   const { t } = useTranslation()
   return (
     <footer className="mt-auto space-y-3 border-t border-d-border/70 pt-5 pb-16">
-      <Link to="/" className="block !text-d-text">
-        <span className="whitespace-nowrap text-sm font-extrabold tracking-tight">おはツイKeeper</span>
-      </Link>
+      <NewYearLogo>
+        <Link to="/" className="block !text-d-text">
+          <span className="whitespace-nowrap text-sm font-extrabold tracking-tight">おはツイKeeper</span>
+        </Link>
+      </NewYearLogo>
       <div className="flex flex-wrap gap-x-4 gap-y-1.5">
         {LEGAL.map(([to, l]) => <Link key={to} to={to} className={link}>{t(l)}</Link>)}
         <a href="https://status.ohatwikeeper.com" target="_blank" rel="noopener noreferrer" className={link}>{t('footer.status')}</a>

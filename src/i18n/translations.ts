@@ -38,6 +38,7 @@ import onboard5 from './areas/onboard5'
 import profile6 from './areas/profile6'
 import ctxmenu from './areas/ctxmenu'
 import pagesd from './areas/pagesd'
+import newyear from './areas/newyear'
 
 const base = {
   ja: { translation: {
@@ -613,7 +614,7 @@ const base = {
 }
 
 // 画面領域ごとの訳(areas/*.ts)を既存の辞書へ合成する
-const areas = [common, navbar, sharetext, graph3d, palette, action, top, auth, survey, settings, security, records, awards, graph, rlinks, rlshare, folder, tools, cliext, devterm, errdash, pagesb, pagesc, libui, shared, sharedb, longpg, palette2, onboard2, onboard3, onboard4, onboard5, profile6, apiusage, apikeys, ctxmenu, pagesd]
+const areas = [common, navbar, sharetext, graph3d, palette, action, top, auth, survey, settings, security, records, awards, graph, rlinks, rlshare, folder, tools, cliext, devterm, errdash, pagesb, pagesc, libui, shared, sharedb, longpg, palette2, onboard2, onboard3, onboard4, onboard5, profile6, apiusage, apikeys, ctxmenu, pagesd, newyear]
 export const resources = Object.fromEntries(
   Object.entries(base).map(([lng, v]) => [lng, { translation: Object.assign({}, v.translation, ...areas.map((a) => a[lng as keyof typeof a])) }]),
 ) as typeof base

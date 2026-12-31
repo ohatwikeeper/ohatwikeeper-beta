@@ -20,6 +20,8 @@ import { Checkbox } from '@/components/animate-ui/components/headless/checkbox'
 import { toast } from '@/lib/toast'
 import { IS_BETA } from '@/lib/beta/env'
 import Tip from '@/components/dashboard-ui/Tip'
+import FirstBadge from '@/features/newyear/FirstBadge'
+import { firstOf2027, useNewYear } from '@/features/newyear/season'
 
 /** 一度に描画する件数。スクロールでこの単位ずつ増やし、全件同時描画による重さを防ぐ */
 const PAGE = 30
@@ -188,6 +190,9 @@ export default function RecordsSection(props: Props) {
     return () => document.removeEventListener('ctx-record', h)
   }, [canDelete])
   const { records, lastUpdateTime, scheduledUpdateTime, onImage, onTweet, onDelete } = props
+  const newYear = useNewYear()
+  // 絞り込みや並べ替えで変わらないよう、表示中の行ではなく元の一覧から決める
+  const firstId = useMemo(() => (newYear ? firstOf2027(records) : null), [newYear, records])
   const [view, setView] = useState(readView)
   // beta 限定: 複数選択・一括操作・ホバープレビュー
   const [sel, setSel] = useState<Set<string>>(new Set())
@@ -414,7 +419,7 @@ export default function RecordsSection(props: Props) {
                       onMouseEnter={IS_BETA && r.image_url ? (e) => { const x = e.clientX, y = e.clientY; clearTimeout(prevTimer.current); prevTimer.current = setTimeout(() => setPrev({ r, x, y }), 300) } : undefined}
                       onMouseLeave={IS_BETA ? () => { clearTimeout(prevTimer.current); setPrev(null) } : undefined}><Thumb r={r} onImage={onImage} size="cell" /></TableCell>
                     <TableCell className="px-2 py-3 ">
-                      {shortDate(r.date)}{r.metrics_error && <ErrBadge />}
+                      <div className="flex items-center">{shortDate(r.date)}{r.uniqid === firstId && <FirstBadge className="ml-2" />}{r.metrics_error && <ErrBadge />}</div>
                     </TableCell>
                     <TableCell className="px-2 py-3  whitespace-normal max-w-[240px]"><span className="line-clamp-2">{r.text}</span></TableCell>
                     <TableCell className="px-2 py-3 text-right tabular-nums font-medium"><span className={errCls(r)}>{fmt(r.likes)}</span></TableCell>
@@ -442,7 +447,7 @@ export default function RecordsSection(props: Props) {
                 {r.image_url ? <Thumb r={r} onImage={onImage} size="tile" /> : <div className="h-2 bg-d-light" />}
                 <div className="relative grow p-4">
                   {r.metrics_error && <ErrBadge tile />}
-                  <div className="mb-3 text-[0.8rem] text-d-text2">{shortDate(r.date)}</div>
+                  <div className="mb-3 flex items-center text-[0.8rem] text-d-text2">{shortDate(r.date)}{r.uniqid === firstId && <FirstBadge className="-my-1 ml-2" />}</div>
                   <p className="line-clamp-4 h-[6.2em] overflow-hidden text-[0.9rem] leading-[1.6] text-d-text">{r.text}</p>
                 </div>
                 <div className="flex justify-around border-t border-d-border px-4 py-3 text-[0.8rem] text-d-text2 [&>div]:flex [&>div]:items-center [&>div]:gap-[0.3rem] [&_i]:text-[1.1rem]">

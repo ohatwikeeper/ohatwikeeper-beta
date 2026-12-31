@@ -2177,6 +2177,49 @@ html[data-modality="keyboard"] [data-scroll-viewport]:focus-visible { outline-wi
 /* 上のバーの下線。border で引くと中身の高さが 1px 減り、中央に置いた部品が 0.5px ずれるので、高さを取らない影で引く */
 .bar-rule { box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--d-border) 60%, transparent); }
 
+/* ---- 2027年の正月だけの表示(features/newyear) ---- */
+:root { --ny-sun: #f0523a; --ny-dawn: #a3241b; --ny-seal: #c9321f; --ny-white: #ddd8ce; --ny-gap: transparent; --ny-red: #e0412c; }
+.dash-light { --ny-sun: #d9361f; --ny-dawn: #8f1c12; --ny-white: #fff; --ny-gap: #b9b7ad; --ny-red: #cf3420; }
+
+/* 上のバーの線を、紅白の水引に見立てた2本の細い紐にする。水引と同じく左を白、右を紅にする。bar-rule と同じく高さは取らない。
+   明るい配色では白い紐が地の色に溶けるので、紐の間に影(--ny-gap)を入れて見せる */
+.bar-mizuhiki {
+  --cord: linear-gradient(90deg, var(--ny-white) 50%, var(--ny-red) 50%);
+  background-image: var(--cord), linear-gradient(90deg, var(--ny-gap) 50%, transparent 50%), var(--cord); background-repeat: no-repeat;
+  background-size: 100% 1px; background-position: 0 100%, 0 calc(100% - 1px), 0 calc(100% - 2px);
+}
+
+/* 初日の出の印(Sunrise.tsx)。見た目は 24px、押せる範囲は外へ広げて 44px 前後にする(右はロゴのリンクに重ねない) */
+.sunrise {
+  position: relative; display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; margin-block: -.125rem;
+  border-radius: .375rem; color: var(--d-text2); cursor: pointer; transition: background-color .15s, color .15s, scale .15s;
+}
+.sunrise::before { content: ''; position: absolute; inset: -.625rem -.375rem -.625rem -.75rem; }
+.sunrise:hover { background: var(--d-light); color: var(--d-text); }
+.sunrise:active { scale: .92; }
+.sunrise:focus-visible { outline: 2px solid var(--d-accent); outline-offset: -1px; }
+.sunrise-sun { fill: var(--ny-sun); }
+.sunrise-glow { fill: var(--ny-sun); opacity: 0; }
+.sunrise-horizon { stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; }
+.sunrise-water { stroke: var(--ny-sun); stroke-width: 1.25; stroke-linecap: round; transform-origin: 10px 0; }
+.sunrise-water + .sunrise-water { opacity: .6; }
+.sunrise[data-state='wait'] :is(.sunrise-sun, .sunrise-water) { visibility: hidden; }
+.sunrise[data-state='rise'] .sunrise-sun { animation: sunrise-sun 1.8s cubic-bezier(.35, .3, .2, 1) backwards; }
+.sunrise[data-state='rise'] .sunrise-glow { animation: sunrise-glow 2.1s ease-out; }
+.sunrise[data-state='rise'] .sunrise-water { animation: sunrise-water .8s .9s cubic-bezier(.22, 1, .36, 1) backwards; }
+.sunrise[data-state='rise'] .sunrise-water + .sunrise-water { animation-delay: 1.1s; }
+@keyframes sunrise-sun { from { transform: translateY(10px); fill: var(--ny-dawn); } }
+@keyframes sunrise-glow { 0% { transform: translateY(8px); opacity: 0; } 55% { opacity: .32; } 100% { transform: none; opacity: 0; } }
+@keyframes sunrise-water { from { transform: scaleX(0); opacity: 0; } }
+/* 動きを減らす設定では、押したときも日は動かさず、明るさだけを変えて応える */
+@keyframes sunrise-calm { from { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .sunrise:active { scale: 1; }
+  .sunrise[data-state='rise'] :is(.sunrise-glow, .sunrise-water) { animation: none; }
+  .sunrise[data-state='rise'] .sunrise-sun { animation: sunrise-calm .4s ease-out; }
+}
+.dash-reduce-motion .sunrise[data-state='rise'] * { animation: none !important; }
+
 /* 右下の丸いボタン(widgets/ActionWidget.tsx)の大きさと端からの距離。
    スマホ幅では、最後まで送っても本文の末尾がボタンの下に残らないよう、.fab-clear を付けた枠の下に同じだけ余白を取る */
 :root { --fab-size: 54px; --fab-inset: 1.5rem; }
